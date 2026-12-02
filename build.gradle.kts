@@ -4,4 +4,29 @@
  * This is a general purpose Gradle build.
  * Learn more about Gradle by exploring our Samples at https://docs.gradle.org/9.9.3/samples
  */
- 
+ plugins {
+    application
+    id("org.openjfx.javafxplugin") version "0.1.0"
+}
+
+group = "com.sshjui"
+version = "0.1.0"
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    }
+}
+
+javafx {
+    version = "25"
+    modules = listOf("javafx.controls", "javafx.fxml")
+}
+
+application {
+    mainClass.set("com.sshjui.Main")
+}
