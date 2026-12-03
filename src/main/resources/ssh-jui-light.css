@@ -1,0 +1,20 @@
+.app-frame,
+.context-menu,
+.combo-box-popup>.list-view,
+.tooltip {
+  -ui-background: #ffffff;
+  -ui-panel: #f0f3f8;
+  -ui-raised: #f6f8fc;
+  -ui-button: #ffffff;
+  -ui-hover: #e0e7f1;
+  -ui-card-hover: #e7edf6;
+  -ui-selected: #d6e6ff;
+  -ui-text: #1f2937;
+  -ui-secondary: #39495c;
+  -ui-muted: #526175;
+  -ui-border: #aab6c5;
+  -ui-primary-border: #6e92bf;
+  -ui-focus: #275e9d;
+  -ui-success: #17663d;
+  -ui-danger: #a42b39;
+}

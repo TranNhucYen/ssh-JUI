@@ -1,0 +1,381 @@
+.app-frame,
+.context-menu,
+.combo-box-popup>.list-view,
+.tooltip {
+  -ui-background: #15171b;
+  -ui-panel: #1d2027;
+  -ui-raised: #242832;
+  -ui-button: #23262d;
+  -ui-hover: #353b46;
+  -ui-card-hover: #262c35;
+  -ui-selected: #2a3d57;
+  -ui-text: #e6e7eb;
+  -ui-secondary: #c8cad0;
+  -ui-muted: #a2aab7;
+  -ui-border: #383d45;
+  -ui-primary-border: #3b5574;
+  -ui-focus: #84b8f5;
+  -ui-success: #61d691;
+  -ui-danger: #f2a2a9;
+  -fx-base: -ui-panel;
+  -fx-background: -ui-background;
+  -fx-control-inner-background: -ui-panel;
+  -fx-accent: -ui-selected;
+  -fx-focus-color: -ui-focus;
+  -fx-text-base-color: -ui-text;
+  -fx-text-background-color: -ui-text;
+}
+
+.app-frame {
+  -fx-background-color: -ui-background;
+  -fx-font-family: "Segoe UI";
+  -fx-font-size: 15px;
+}
+
+.app-frame *,
+.context-menu * {
+  -fx-background-radius: 0;
+  -fx-border-radius: 0;
+}
+
+.connection-card,
+.settings-button,
+.icon-button,
+.connection-form .text-field,
+.form-button,
+.settings-choice,
+.combo-box-popup>.list-view,
+.context-menu,
+.context-menu .menu-item:focused,
+.tooltip {
+  -fx-background-radius: 3px;
+  -fx-border-radius: 3px;
+}
+
+.label {
+  -fx-text-fill: -ui-text;
+}
+
+.sidebar {
+  -fx-background-color: -ui-panel;
+}
+
+.sidebar-content {
+  -fx-padding: 20px 6px 16px 6px;
+}
+
+.sidebar-resize-handle {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0 2px;
+  -fx-cursor: h-resize;
+}
+
+.sidebar-resize-handle:hover,
+.sidebar-resize-handle:pressed {
+  -fx-background-color: -ui-focus;
+}
+
+.sidebar-heading {
+  -fx-text-fill: -ui-muted;
+  -fx-font-size: 14px;
+  -fx-font-weight: bold;
+}
+
+.connection-list,
+.connection-list>.viewport,
+.connection-form-scroll,
+.connection-form-scroll>.viewport,
+.settings-scroll,
+.settings-scroll>.viewport {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-padding: 0;
+}
+
+.connection-card {
+  -fx-alignment: center-left;
+  -fx-padding: 10px 42px 12px 10px;
+  -fx-min-height: 84px;
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-cursor: hand;
+}
+
+.connection-card:hover {
+  -fx-background-color: -ui-card-hover;
+}
+
+.connection-card:selected {
+  -fx-background-color: -ui-selected;
+}
+
+.connection-title,
+.connection-address,
+.settings-button {
+  -fx-font-size: 16px;
+}
+
+.connection-address {
+  -fx-text-fill: -ui-secondary;
+}
+
+.connection-status {
+  -fx-font-size: 13px;
+  -fx-text-fill: -ui-danger;
+}
+
+.connection-status:connected {
+  -fx-text-fill: -ui-success;
+}
+
+.sidebar .separator .line {
+  -fx-border-color: -ui-border transparent transparent transparent;
+  -fx-border-insets: 0;
+}
+
+.settings-button,
+.icon-button {
+  -fx-alignment: center-left;
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-text-fill: -ui-text;
+}
+
+.settings-button {
+  -fx-padding: 7px 0;
+  -fx-graphic-text-gap: 10px;
+  -fx-cursor: hand;
+}
+
+.icon-button {
+  -fx-alignment: center;
+  -fx-min-width: 30px;
+  -fx-min-height: 28px;
+  -fx-padding: 3px;
+  -fx-cursor: hand;
+}
+
+.icon-button:hover,
+.settings-button:hover,
+.settings-button:focused {
+  -fx-background-color: -ui-hover;
+}
+
+.icon-button:disabled,
+.settings-button:disabled {
+  -fx-opacity: 1;
+  -fx-cursor: default;
+}
+
+.connection-card,
+.icon-button,
+.settings-button {
+  -fx-border-color: transparent;
+}
+
+.connection-card:focused,
+.icon-button:focused {
+  -fx-border-color: -ui-focus;
+}
+
+.connection-menu:hover,
+.connection-menu:focused,
+.connection-menu:showing {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent;
+}
+
+.connection-menu>.label,
+.connection-menu>.arrow-button,
+.connection-menu>.arrow-button>.arrow {
+  -fx-padding: 0;
+}
+
+.connection-menu>.arrow-button>.arrow {
+  -fx-background-color: transparent;
+}
+
+.context-menu {
+  -fx-background-color: -ui-raised;
+  -fx-background-insets: 0;
+  -fx-border-color: -ui-border;
+  -fx-padding: 4px;
+}
+
+.context-menu .menu-item:focused {
+  -fx-background-color: -ui-selected;
+}
+
+.tooltip {
+  -fx-background-color: -ui-raised;
+  -fx-border-color: -ui-border;
+  -fx-text-fill: -ui-text;
+}
+
+.glyph {
+  -fx-stroke: -ui-text;
+  -fx-stroke-width: 2px;
+  -fx-stroke-line-cap: round;
+  -fx-stroke-line-join: round;
+}
+
+.connection-card:selected .connection-icon .glyph {
+  -fx-stroke: -ui-focus;
+}
+
+.tab-bar {
+  -fx-alignment: center-left;
+  -fx-min-height: 40px;
+  -fx-padding: 0 3px 0 9px;
+  -fx-background-color: -ui-raised;
+}
+
+.tab-title,
+.workspace-empty .terminal-status {
+  -fx-font-size: 14px;
+}
+
+.terminal,
+.workspace-empty {
+  -fx-padding: 15px 14px;
+}
+
+.terminal-status {
+  -fx-text-fill: -ui-muted;
+}
+
+.terminal {
+  -fx-font-family: "Consolas";
+  -fx-font-size: 15px;
+}
+
+.terminal-prompt {
+  -fx-text-fill: -ui-success;
+}
+
+.terminal-input {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-padding: 3px 0;
+  -fx-text-fill: -ui-text;
+  -fx-prompt-text-fill: -ui-muted;
+  -fx-highlight-fill: -ui-selected;
+  -fx-highlight-text-fill: -ui-text;
+}
+
+.terminal-suggestions {
+  -fx-background-color: -ui-raised;
+  -fx-background-insets: 0;
+  -fx-background-radius: 3px;
+  -fx-border-color: -ui-border;
+  -fx-border-radius: 3px;
+  -fx-padding: 0;
+}
+
+.terminal-suggestions .list-cell {
+  -fx-background-color: transparent;
+  -fx-padding: 0 10px;
+}
+
+.terminal-suggestions .list-cell:filled:hover {
+  -fx-background-color: -ui-hover;
+  -fx-cursor: hand;
+}
+
+.terminal-suggestions .list-cell:filled:selected {
+  -fx-background-color: -ui-selected;
+}
+
+.suggestion-description {
+  -fx-font-size: 0.9em;
+  -fx-text-fill: -ui-muted;
+}
+
+.connection-form,
+.settings-view {
+  -fx-padding: 26px 22px;
+}
+
+.form-title {
+  -fx-font-size: 22px;
+  -fx-font-weight: bold;
+}
+
+.form-field-label {
+  -fx-text-fill: -ui-secondary;
+  -fx-font-size: 14px;
+}
+
+.form-error {
+  -fx-text-fill: -ui-danger;
+  -fx-font-size: 14px;
+}
+
+.connection-form .text-field {
+  -fx-background-color: -ui-panel;
+  -fx-background-insets: 0;
+  -fx-border-color: -ui-border;
+  -fx-padding: 8px 10px;
+  -fx-text-fill: -ui-text;
+  -fx-prompt-text-fill: -ui-muted;
+  -fx-highlight-fill: -ui-selected;
+  -fx-highlight-text-fill: -ui-text;
+}
+
+.connection-form .text-field:focused,
+.form-button:focused,
+.settings-choice:focused {
+  -fx-border-color: -ui-focus;
+}
+
+.form-button {
+  -fx-background-color: -ui-button;
+  -fx-background-insets: 0;
+  -fx-border-color: -ui-border;
+  -fx-padding: 7px 11px;
+  -fx-text-fill: -ui-text;
+  -fx-font-size: 14px;
+  -fx-cursor: hand;
+}
+
+.form-button:hover {
+  -fx-background-color: -ui-hover;
+}
+
+.form-primary-button {
+  -fx-background-color: -ui-selected;
+  -fx-border-color: -ui-primary-border;
+}
+
+.form-button:disabled {
+  -fx-opacity: 0.68;
+  -fx-cursor: default;
+}
+
+.settings-choice,
+.combo-box-popup>.list-view {
+  -fx-background-color: -ui-panel;
+  -fx-background-insets: 0;
+  -fx-border-color: -ui-border;
+}
+
+.settings-choice>.list-cell,
+.combo-box-popup .list-cell {
+  -fx-background-color: transparent;
+  -fx-text-fill: -ui-text;
+  -fx-padding: 8px 10px;
+}
+
+.settings-choice .combo-box-popup>.list-view {
+  -fx-padding: 0;
+}
+
+.settings-choice>.arrow-button>.arrow {
+  -fx-background-color: -ui-muted;
+}
+
+.combo-box-popup .list-cell:filled:hover,
+.combo-box-popup .list-cell:filled:selected {
+  -fx-background-color: -ui-selected;
+  -fx-text-fill: -ui-text;
+}

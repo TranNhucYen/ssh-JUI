@@ -2,12 +2,12 @@
 
 ## Project Structure
 
-`ssh-JUI` is a single-project Gradle scaffold for a JavaFX desktop application. `build.gradle.kts` configures Java 25, JavaFX 25, the Controls and FXML modules, and the planned entry point `com.sshjui.Main`.
+`ssh-JUI` is a single-project Gradle application built with Java 25 and JavaFX 25. The entry point is `com.sshjui.Main`.
 
-- Add application classes under `src/main/java/com/sshjui/`.
-- Put FXML, stylesheets, and other classpath assets under `src/main/resources/`.
+- Add application classes under `src/main/java/com/sshjui/`. Use `view/` for the workspace, sidebar, and settings, `connection/` for connection models and controls, `terminal/` for the terminal and command suggestions, and `icons/` for SVG loading.
+- Keep stylesheets in `src/main/resources/` and SVG assets in `src/main/resources/icons/`.
 - Mirror production packages under `src/test/java/com/sshjui/`.
-- Keep Gradle wrapper files in `gradle/wrapper/`. The source, test, and resource directories currently contain only placeholders.
+- Keep Gradle wrapper files in `gradle/wrapper/`.
 
 ## Build, Test, and Run
 
@@ -15,11 +15,11 @@ Install JDK 25 and run the checked-in wrapper from the repository root. On macOS
 
 - `./gradlew.bat build` compiles the project, runs checks, and assembles build outputs.
 - `./gradlew.bat test` runs the unit tests once they are configured and added.
-- `./gradlew.bat run` launches the JavaFX application once `com.sshjui.Main` is implemented.
+- `./gradlew.bat run` launches the desktop application. Restart it to load changes to Java code or stylesheets.
 
 ## Coding Style and Naming
 
-Use four spaces for indentation in Java and Gradle Kotlin DSL files. Use `UpperCamelCase` for Java types, `lowerCamelCase` for methods and fields, and lowercase package names under `com.sshjui`. Match each public type name to its filename. The build currently has no formatter or linter configured.
+Use two spaces for indentation in Java and Gradle Kotlin DSL files. Use `UpperCamelCase` for Java types, `lowerCamelCase` for methods and fields, and lowercase package names under `com.sshjui`. Match each public type name to its filename. The build currently has no formatter or linter configured.
 
 ## Testing Guidelines
 

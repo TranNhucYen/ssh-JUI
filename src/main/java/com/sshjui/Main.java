@@ -1,0 +1,25 @@
+package com.sshjui;
+
+import com.sshjui.view.MainView;
+import java.util.Objects;
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+public final class Main extends Application {
+    @Override
+    public void start(Stage stage) {
+        Scene scene = new Scene(new MainView(), 1100, 560);
+        scene.getStylesheets().add(Objects.requireNonNull(
+                Main.class.getResource("/ssh-jui.css")).toExternalForm());
+        stage.setTitle("SSH-JUI");
+        stage.setMinWidth(680);
+        stage.setMinHeight(450);
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
