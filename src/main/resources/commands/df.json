@@ -1,0 +1,27 @@
+{
+  "name": "df",
+  "description": "Show filesystem disk usage",
+  "options": [
+    {
+      "names": [
+        "-h",
+        "--human-readable"
+      ],
+      "description": "Show readable sizes"
+    },
+    {
+      "names": [
+        "-T",
+        "--print-type"
+      ],
+      "description": "Show filesystem type"
+    },
+    {
+      "names": [
+        "-i",
+        "--inodes"
+      ],
+      "description": "Show inode usage"
+    }
+  ]
+}

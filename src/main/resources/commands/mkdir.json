@@ -1,0 +1,28 @@
+{
+  "name": "mkdir",
+  "description": "Create directories",
+  "options": [
+    {
+      "names": [
+        "-p",
+        "--parents"
+      ],
+      "description": "Create parent directories"
+    },
+    {
+      "names": [
+        "-m",
+        "--mode"
+      ],
+      "description": "Set permissions",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "-v",
+        "--verbose"
+      ],
+      "description": "Show created directories"
+    }
+  ]
+}

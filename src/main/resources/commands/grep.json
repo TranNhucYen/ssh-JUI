@@ -1,0 +1,49 @@
+{
+  "name": "grep",
+  "description": "Search text for a pattern",
+  "options": [
+    {
+      "names": [
+        "-i",
+        "--ignore-case"
+      ],
+      "description": "Ignore case"
+    },
+    {
+      "names": [
+        "-r",
+        "--recursive"
+      ],
+      "description": "Search directories recursively"
+    },
+    {
+      "names": [
+        "-n",
+        "--line-number"
+      ],
+      "description": "Show line numbers"
+    },
+    {
+      "names": [
+        "-v",
+        "--invert-match"
+      ],
+      "description": "Show nonmatching lines"
+    },
+    {
+      "names": [
+        "-E",
+        "--extended-regexp"
+      ],
+      "description": "Use extended regular expressions"
+    },
+    {
+      "names": [
+        "-e",
+        "--regexp"
+      ],
+      "description": "Pattern to search for",
+      "takesValue": true
+    }
+  ]
+}

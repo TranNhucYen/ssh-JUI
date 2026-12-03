@@ -1,0 +1,49 @@
+{
+  "name": "tar",
+  "description": "Create or extract archives",
+  "options": [
+    {
+      "names": [
+        "-c",
+        "--create"
+      ],
+      "description": "Create an archive"
+    },
+    {
+      "names": [
+        "-x",
+        "--extract"
+      ],
+      "description": "Extract an archive"
+    },
+    {
+      "names": [
+        "-t",
+        "--list"
+      ],
+      "description": "List archive contents"
+    },
+    {
+      "names": [
+        "-f",
+        "--file"
+      ],
+      "description": "Archive filename",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "-z",
+        "--gzip"
+      ],
+      "description": "Use gzip compression"
+    },
+    {
+      "names": [
+        "-v",
+        "--verbose"
+      ],
+      "description": "Show processed files"
+    }
+  ]
+}

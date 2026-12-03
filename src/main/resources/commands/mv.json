@@ -1,0 +1,27 @@
+{
+  "name": "mv",
+  "description": "Move or rename files",
+  "options": [
+    {
+      "names": [
+        "-i",
+        "--interactive"
+      ],
+      "description": "Ask before overwriting"
+    },
+    {
+      "names": [
+        "-n",
+        "--no-clobber"
+      ],
+      "description": "Do not overwrite"
+    },
+    {
+      "names": [
+        "-v",
+        "--verbose"
+      ],
+      "description": "Show moved files"
+    }
+  ]
+}

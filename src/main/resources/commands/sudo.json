@@ -1,0 +1,14 @@
+{
+  "name": "sudo",
+  "description": "Run a command with superuser do",
+  "options": [
+    {"names": ["-u", "--user"], "description": "Run as this user", "takesValue": true},
+    {"names": ["-g", "--group"], "description": "Run as this group", "takesValue": true},
+    {"names": ["-E", "--preserve-env"], "description": "Preserve the current environment"},
+    {"names": ["-H", "--set-home"], "description": "Set HOME to the target user's home"},
+    {"names": ["-n", "--non-interactive"], "description": "Do not prompt for a password"},
+    {"names": ["-k", "--reset-timestamp"], "description": "Ignore cached credentials"},
+    {"names": ["-i", "--login"], "description": "Run a login shell"},
+    {"names": ["-s", "--shell"], "description": "Run a shell"}
+  ]
+}

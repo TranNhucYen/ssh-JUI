@@ -1,0 +1,30 @@
+{
+  "commands": [
+    "ls.json",
+    "cd.json",
+    "pwd.json",
+    "cat.json",
+    "less.json",
+    "head.json",
+    "tail.json",
+    "grep.json",
+    "find.json",
+    "wc.json",
+    "sort.json",
+    "uniq.json",
+    "echo.json",
+    "sudo.json",
+    "cp.json",
+    "mv.json",
+    "rm.json",
+    "mkdir.json",
+    "chmod.json",
+    "df.json",
+    "du.json",
+    "ps.json",
+    "kill.json",
+    "tar.json",
+    "curl.json",
+    "docker.json"
+  ]
+}

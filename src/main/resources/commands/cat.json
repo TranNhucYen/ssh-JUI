@@ -1,0 +1,27 @@
+{
+  "name": "cat",
+  "description": "Print file contents",
+  "options": [
+    {
+      "names": [
+        "-n",
+        "--number"
+      ],
+      "description": "Number all lines"
+    },
+    {
+      "names": [
+        "-b",
+        "--number-nonblank"
+      ],
+      "description": "Number nonblank lines"
+    },
+    {
+      "names": [
+        "-s",
+        "--squeeze-blank"
+      ],
+      "description": "Suppress repeated blank lines"
+    }
+  ]
+}

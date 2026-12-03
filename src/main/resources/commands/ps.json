@@ -1,0 +1,26 @@
+{
+  "name": "ps",
+  "description": "Show running processes",
+  "options": [
+    {
+      "names": [
+        "-e",
+        "-A"
+      ],
+      "description": "Show all processes"
+    },
+    {
+      "names": [
+        "-f"
+      ],
+      "description": "Use full format"
+    },
+    {
+      "names": [
+        "-u"
+      ],
+      "description": "Show processes for a user",
+      "takesValue": true
+    }
+  ]
+}

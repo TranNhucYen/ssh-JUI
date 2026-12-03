@@ -1,0 +1,35 @@
+{
+  "name": "cp",
+  "description": "Copy files and directories",
+  "options": [
+    {
+      "names": [
+        "-r",
+        "-R",
+        "--recursive"
+      ],
+      "description": "Copy directories recursively"
+    },
+    {
+      "names": [
+        "-a",
+        "--archive"
+      ],
+      "description": "Preserve metadata and copy recursively"
+    },
+    {
+      "names": [
+        "-i",
+        "--interactive"
+      ],
+      "description": "Ask before overwriting"
+    },
+    {
+      "names": [
+        "-v",
+        "--verbose"
+      ],
+      "description": "Show copied files"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "name": "du",
+  "description": "Estimate file and directory sizes",
+  "options": [
+    {
+      "names": [
+        "-h",
+        "--human-readable"
+      ],
+      "description": "Show readable sizes"
+    },
+    {
+      "names": [
+        "-s",
+        "--summarize"
+      ],
+      "description": "Show only the total"
+    },
+    {
+      "names": [
+        "-a",
+        "--all"
+      ],
+      "description": "Include files"
+    },
+    {
+      "names": [
+        "-d",
+        "--max-depth"
+      ],
+      "description": "Maximum directory depth",
+      "takesValue": true
+    }
+  ]
+}

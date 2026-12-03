@@ -1,0 +1,8 @@
+{
+  "name": "echo",
+  "description": "Print text",
+  "options": [
+    {"names": ["-n"], "description": "Do not print a trailing newline"},
+    {"names": ["-e"], "description": "Interpret backslash escapes"}
+  ]
+}

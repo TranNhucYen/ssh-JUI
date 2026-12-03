@@ -1,0 +1,27 @@
+{
+  "name": "less",
+  "description": "Read text one page at a time",
+  "options": [
+    {
+      "names": [
+        "-N",
+        "--LINE-NUMBERS"
+      ],
+      "description": "Display line numbers"
+    },
+    {
+      "names": [
+        "-S",
+        "--chop-long-lines"
+      ],
+      "description": "Do not wrap long lines"
+    },
+    {
+      "names": [
+        "-i",
+        "--ignore-case"
+      ],
+      "description": "Ignore case in searches"
+    }
+  ]
+}

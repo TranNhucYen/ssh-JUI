@@ -1,0 +1,21 @@
+{
+  "name": "kill",
+  "description": "Send a signal to a process",
+  "options": [
+    {
+      "names": [
+        "-s",
+        "--signal"
+      ],
+      "description": "Signal name or number",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "-l",
+        "--list"
+      ],
+      "description": "List signal names"
+    }
+  ]
+}

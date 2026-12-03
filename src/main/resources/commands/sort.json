@@ -1,0 +1,27 @@
+{
+  "name": "sort",
+  "description": "Sort lines of text",
+  "options": [
+    {
+      "names": [
+        "-r",
+        "--reverse"
+      ],
+      "description": "Reverse order"
+    },
+    {
+      "names": [
+        "-n",
+        "--numeric-sort"
+      ],
+      "description": "Sort numerically"
+    },
+    {
+      "names": [
+        "-u",
+        "--unique"
+      ],
+      "description": "Keep one of each equal line"
+    }
+  ]
+}

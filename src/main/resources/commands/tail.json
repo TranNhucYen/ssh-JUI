@@ -1,0 +1,27 @@
+{
+  "name": "tail",
+  "description": "Print the last lines of a file",
+  "options": [
+    {
+      "names": [
+        "-n",
+        "--lines"
+      ],
+      "description": "Number of lines",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "-f",
+        "--follow"
+      ],
+      "description": "Follow appended data"
+    },
+    {
+      "names": [
+        "-F"
+      ],
+      "description": "Follow by name and retry"
+    }
+  ]
+}

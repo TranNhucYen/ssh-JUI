@@ -1,0 +1,27 @@
+{
+  "name": "uniq",
+  "description": "Filter repeated adjacent lines",
+  "options": [
+    {
+      "names": [
+        "-c",
+        "--count"
+      ],
+      "description": "Show occurrence counts"
+    },
+    {
+      "names": [
+        "-d",
+        "--repeated"
+      ],
+      "description": "Show repeated lines"
+    },
+    {
+      "names": [
+        "-u",
+        "--unique"
+      ],
+      "description": "Show unique lines"
+    }
+  ]
+}

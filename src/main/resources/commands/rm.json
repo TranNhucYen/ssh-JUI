@@ -1,0 +1,34 @@
+{
+  "name": "rm",
+  "description": "Remove files and directories",
+  "options": [
+    {
+      "names": [
+        "-r",
+        "-R",
+        "--recursive"
+      ],
+      "description": "Remove directories recursively"
+    },
+    {
+      "names": [
+        "-f",
+        "--force"
+      ],
+      "description": "Ignore missing files and prompts"
+    },
+    {
+      "names": [
+        "-i"
+      ],
+      "description": "Ask before every removal"
+    },
+    {
+      "names": [
+        "-v",
+        "--verbose"
+      ],
+      "description": "Show removed files"
+    }
+  ]
+}

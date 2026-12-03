@@ -1,0 +1,39 @@
+{
+  "name": "ls",
+  "description": "List directory contents",
+  "options": [
+    {
+      "names": [
+        "-a",
+        "--all"
+      ],
+      "description": "Include hidden files"
+    },
+    {
+      "names": [
+        "-l"
+      ],
+      "description": "Use long listing format"
+    },
+    {
+      "names": [
+        "-h",
+        "--human-readable"
+      ],
+      "description": "Show readable file sizes"
+    },
+    {
+      "names": [
+        "-R",
+        "--recursive"
+      ],
+      "description": "List subdirectories recursively"
+    },
+    {
+      "names": [
+        "-t"
+      ],
+      "description": "Sort by modification time"
+    }
+  ]
+}

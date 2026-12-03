@@ -1,0 +1,406 @@
+{
+  "name": "docker",
+  "description": "Manage containers and images",
+  "options": [
+    {
+      "names": [
+        "--context"
+      ],
+      "description": "Docker context to use",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "-H",
+        "--host"
+      ],
+      "description": "Daemon socket",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "--version"
+      ],
+      "description": "Show Docker version"
+    }
+  ],
+  "subcommands": [
+    {
+      "name": "ps",
+      "description": "List containers",
+      "options": [
+        {
+          "names": [
+            "-a",
+            "--all"
+          ],
+          "description": "Include stopped containers"
+        },
+        {
+          "names": [
+            "-q",
+            "--quiet"
+          ],
+          "description": "Show IDs only"
+        },
+        {
+          "names": [
+            "--filter"
+          ],
+          "description": "Filter output",
+          "takesValue": true
+        }
+      ]
+    },
+    {
+      "name": "run",
+      "description": "Create and start a container",
+      "options": [
+        {
+          "names": [
+            "-d",
+            "--detach"
+          ],
+          "description": "Run in the background"
+        },
+        {
+          "names": [
+            "-it"
+          ],
+          "description": "Allocate a TTY and keep stdin open"
+        },
+        {
+          "names": [
+            "-i",
+            "--interactive"
+          ],
+          "description": "Keep stdin open"
+        },
+        {
+          "names": [
+            "-t",
+            "--tty"
+          ],
+          "description": "Allocate a TTY"
+        },
+        {
+          "names": [
+            "--name"
+          ],
+          "description": "Container name",
+          "takesValue": true
+        },
+        {
+          "names": [
+            "-p",
+            "--publish"
+          ],
+          "description": "Publish a port",
+          "takesValue": true
+        },
+        {
+          "names": [
+            "-v",
+            "--volume"
+          ],
+          "description": "Mount a volume",
+          "takesValue": true
+        },
+        {
+          "names": [
+            "-e",
+            "--env"
+          ],
+          "description": "Set an environment variable",
+          "takesValue": true
+        },
+        {
+          "names": [
+            "--rm"
+          ],
+          "description": "Remove container when it exits"
+        }
+      ]
+    },
+    {
+      "name": "exec",
+      "description": "Run a command in a container",
+      "options": [
+        {
+          "names": [
+            "-i",
+            "--interactive"
+          ],
+          "description": "Keep stdin open"
+        },
+        {
+          "names": [
+            "-t",
+            "--tty"
+          ],
+          "description": "Allocate a TTY"
+        },
+        {
+          "names": [
+            "-u",
+            "--user"
+          ],
+          "description": "User to run as",
+          "takesValue": true
+        },
+        {
+          "names": [
+            "-w",
+            "--workdir"
+          ],
+          "description": "Working directory",
+          "takesValue": true
+        }
+      ]
+    },
+    {
+      "name": "logs",
+      "description": "Fetch container logs",
+      "options": [
+        {
+          "names": [
+            "-f",
+            "--follow"
+          ],
+          "description": "Follow new output"
+        },
+        {
+          "names": [
+            "--tail"
+          ],
+          "description": "Number of lines to show",
+          "takesValue": true
+        },
+        {
+          "names": [
+            "-t",
+            "--timestamps"
+          ],
+          "description": "Show timestamps"
+        }
+      ]
+    },
+    {
+      "name": "build",
+      "description": "Build an image",
+      "options": [
+        {
+          "names": [
+            "-t",
+            "--tag"
+          ],
+          "description": "Image name and tag",
+          "takesValue": true
+        },
+        {
+          "names": [
+            "-f",
+            "--file"
+          ],
+          "description": "Dockerfile path",
+          "takesValue": true
+        },
+        {
+          "names": [
+            "--no-cache"
+          ],
+          "description": "Do not use build cache"
+        },
+        {
+          "names": [
+            "--build-arg"
+          ],
+          "description": "Build variable",
+          "takesValue": true
+        }
+      ]
+    },
+    {
+      "name": "images",
+      "description": "List images",
+      "options": [
+        {
+          "names": [
+            "-a",
+            "--all"
+          ],
+          "description": "Show all images"
+        },
+        {
+          "names": [
+            "-q",
+            "--quiet"
+          ],
+          "description": "Show IDs only"
+        }
+      ]
+    },
+    {
+      "name": "pull",
+      "description": "Download an image"
+    },
+    {
+      "name": "push",
+      "description": "Upload an image"
+    },
+    {
+      "name": "stop",
+      "description": "Stop containers"
+    },
+    {
+      "name": "start",
+      "description": "Start containers"
+    },
+    {
+      "name": "rm",
+      "description": "Remove containers",
+      "options": [
+        {
+          "names": [
+            "-f",
+            "--force"
+          ],
+          "description": "Force removal"
+        },
+        {
+          "names": [
+            "-v",
+            "--volumes"
+          ],
+          "description": "Remove attached anonymous volumes"
+        }
+      ]
+    },
+    {
+      "name": "rmi",
+      "description": "Remove images",
+      "options": [
+        {
+          "names": [
+            "-f",
+            "--force"
+          ],
+          "description": "Force removal"
+        }
+      ]
+    },
+    {
+      "name": "network",
+      "description": "Manage networks",
+      "subcommands": [
+        {
+          "name": "ls",
+          "description": "List networks"
+        },
+        {
+          "name": "create",
+          "description": "Create a network"
+        },
+        {
+          "name": "rm",
+          "description": "Remove networks"
+        }
+      ]
+    },
+    {
+      "name": "volume",
+      "description": "Manage volumes",
+      "subcommands": [
+        {
+          "name": "ls",
+          "description": "List volumes"
+        },
+        {
+          "name": "create",
+          "description": "Create a volume"
+        },
+        {
+          "name": "rm",
+          "description": "Remove volumes"
+        }
+      ]
+    },
+    {
+      "name": "compose",
+      "description": "Manage multicontainer applications",
+      "options": [
+        {
+          "names": [
+            "-f",
+            "--file"
+          ],
+          "description": "Compose file",
+          "takesValue": true
+        },
+        {
+          "names": [
+            "-p",
+            "--project-name"
+          ],
+          "description": "Project name",
+          "takesValue": true
+        }
+      ],
+      "subcommands": [
+        {
+          "name": "up",
+          "description": "Create and start services",
+          "options": [
+            {
+              "names": [
+                "-d",
+                "--detach"
+              ],
+              "description": "Run in the background"
+            },
+            {
+              "names": [
+                "--build"
+              ],
+              "description": "Build images before starting"
+            }
+          ]
+        },
+        {
+          "name": "down",
+          "description": "Stop and remove services",
+          "options": [
+            {
+              "names": [
+                "-v",
+                "--volumes"
+              ],
+              "description": "Remove named volumes"
+            }
+          ]
+        },
+        {
+          "name": "ps",
+          "description": "List services"
+        },
+        {
+          "name": "logs",
+          "description": "Show service logs",
+          "options": [
+            {
+              "names": [
+                "-f",
+                "--follow"
+              ],
+              "description": "Follow new output"
+            }
+          ]
+        },
+        {
+          "name": "build",
+          "description": "Build services"
+        }
+      ]
+    }
+  ]
+}

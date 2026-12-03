@@ -1,0 +1,47 @@
+{
+  "name": "find",
+  "description": "Find files and directories",
+  "options": [
+    {
+      "names": [
+        "-name"
+      ],
+      "description": "Match filename pattern",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "-iname"
+      ],
+      "description": "Match filename ignoring case",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "-type"
+      ],
+      "description": "Match file type",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "-maxdepth"
+      ],
+      "description": "Maximum search depth",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "-mtime"
+      ],
+      "description": "Match modification age in days",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "-delete"
+      ],
+      "description": "Delete matching files"
+    }
+  ]
+}

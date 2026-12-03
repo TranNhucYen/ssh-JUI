@@ -1,0 +1,52 @@
+{
+  "name": "curl",
+  "description": "Transfer data from a URL",
+  "options": [
+    {
+      "names": [
+        "-I",
+        "--head"
+      ],
+      "description": "Fetch headers only"
+    },
+    {
+      "names": [
+        "-L",
+        "--location"
+      ],
+      "description": "Follow redirects"
+    },
+    {
+      "names": [
+        "-o",
+        "--output"
+      ],
+      "description": "Write to a file",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "-X",
+        "--request"
+      ],
+      "description": "HTTP method",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "-H",
+        "--header"
+      ],
+      "description": "Add a request header",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "-d",
+        "--data"
+      ],
+      "description": "Send request body",
+      "takesValue": true
+    }
+  ]
+}

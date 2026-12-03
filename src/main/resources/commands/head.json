@@ -1,0 +1,22 @@
+{
+  "name": "head",
+  "description": "Print the first lines of a file",
+  "options": [
+    {
+      "names": [
+        "-n",
+        "--lines"
+      ],
+      "description": "Number of lines",
+      "takesValue": true
+    },
+    {
+      "names": [
+        "-c",
+        "--bytes"
+      ],
+      "description": "Number of bytes",
+      "takesValue": true
+    }
+  ]
+}
