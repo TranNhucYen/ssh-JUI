@@ -9,3 +9,6 @@ build
 
 # Ignore VS Code Java build output
 /bin/
+
+# Local SSH connection profiles and UI preferences
+/data/

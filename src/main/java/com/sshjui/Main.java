@@ -9,9 +9,11 @@ import javafx.stage.Stage;
 public final class Main extends Application {
     @Override
     public void start(Stage stage) {
-        Scene scene = new Scene(new MainView(), 1100, 560);
+        MainView mainView = new MainView();
+        Scene scene = new Scene(mainView, 1100, 560);
         scene.getStylesheets().add(Objects.requireNonNull(
                 Main.class.getResource("/ssh-jui.css")).toExternalForm());
+        mainView.applySavedTheme();
         stage.setTitle("SSH-JUI");
         stage.setMinWidth(680);
         stage.setMinHeight(450);

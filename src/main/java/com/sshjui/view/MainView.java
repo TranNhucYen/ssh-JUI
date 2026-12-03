@@ -4,11 +4,19 @@ import com.sshjui.connection.Connection;
 import com.sshjui.connection.ConnectionForm;
 import com.sshjui.connection.ConnectionRow;
 import com.sshjui.icons.Icons;
+import com.sshjui.storage.AppSettings;
+import com.sshjui.storage.JsonStore;
 import com.sshjui.terminal.TerminalView;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleGroup;
@@ -21,8 +29,15 @@ import javafx.scene.layout.VBox;
 public final class MainView extends BorderPane {
   private static final String LIGHT_STYLESHEET = Objects.requireNonNull(
       MainView.class.getResource("/ssh-jui-light.css")).toExternalForm();
+  private final boolean initialLightTheme;
 
   public MainView() {
+    JsonStore storage = new JsonStore(Path.of("data"));
+    Load<List<Connection>> savedConnections = loadConnections(storage);
+    Load<AppSettings> savedSettings = loadSettings(storage);
+    initialLightTheme = savedSettings.value().theme().equals("Light");
+    List<ConnectionRow> connectionRows = new ArrayList<>();
+
     // Main workspace
     Button sidebarToggle = new Button(null, Icons.load("sidebar.svg"));
     sidebarToggle.getStyleClass().add("icon-button");
@@ -31,7 +46,9 @@ public final class MainView extends BorderPane {
     HBox tabs = new HBox(8, sidebarToggle, tabTitle);
     tabs.getStyleClass().add("tab-bar");
 
-    Label createHint = label("Create a new connection", "terminal-status");
+    Label createHint = label(savedConnections.error() == null
+        ? "Create a new connection" : savedConnections.error(), "terminal-status");
+    createHint.setWrapText(true);
     Button createConnection = new Button(null, Icons.load("plus.svg"));
     createConnection.setAccessibleText("Create a new connection");
     createConnection.getStyleClass().add("form-button");
@@ -51,7 +68,20 @@ public final class MainView extends BorderPane {
     // Sidebar
     ToggleGroup connections = new ToggleGroup();
     var sidebar = new SidebarView(widthProperty());
-    var settings = new SettingsView(terminal::setAppearance, this::setLightTheme);
+    terminal.setAppearance(savedSettings.value().fontFamily(), savedSettings.value().fontSize());
+    var settings = new SettingsView(savedSettings.value(), savedSettings.error(), updated -> {
+      terminal.setAppearance(updated.fontFamily(), updated.fontSize());
+      setLightTheme(updated.theme().equals("Light"));
+      if (savedSettings.error() != null) {
+        return savedSettings.error();
+      }
+      try {
+        storage.saveSettings(updated);
+      } catch (IOException error) {
+        return "Could not save settings: " + error.getMessage();
+      }
+      return null;
+    });
     settings.setVisible(false);
     settings.managedProperty().bind(settings.visibleProperty());
     workspace.visibleProperty().bind(settings.visibleProperty().not());
@@ -101,7 +131,7 @@ public final class MainView extends BorderPane {
     });
 
     // Add or edit a connection
-    BiConsumer<Connection, Consumer<Connection>> openForm = (connection, onSave) -> {
+    BiConsumer<Connection, Function<Connection, String>> openForm = (connection, onSave) -> {
       settings.setVisible(false);
       tabTitle.setText(connection == null ? "New Connection" : "Edit Connection");
       workspace.setCenter(new ConnectionForm(connection, () -> {
@@ -114,16 +144,39 @@ public final class MainView extends BorderPane {
       }, onSave));
     };
     Consumer<ConnectionRow> edit = row -> openForm.accept(row.connection(), updated -> {
+      if (savedConnections.error() != null) {
+        return savedConnections.error();
+      }
+      List<Connection> changed = new ArrayList<>(connectionRows.stream()
+          .map(ConnectionRow::connection).toList());
+      changed.set(connectionRows.indexOf(row), updated);
+      String error = saveConnections(storage, changed);
+      if (error != null) {
+        return error;
+      }
       row.update(updated);
       connections.selectToggle(row.button());
       showSelectedConnection.run();
+      return null;
     });
     Consumer<ConnectionRow> delete = row -> {
+      if (savedConnections.error() != null) {
+        showStorageError(savedConnections.error());
+        return;
+      }
+      List<Connection> remaining = connectionRows.stream().filter(item -> item != row)
+          .map(ConnectionRow::connection).toList();
+      String error = saveConnections(storage, remaining);
+      if (error != null) {
+        showStorageError(error);
+        return;
+      }
       boolean showingDeletedConnection = row.button().isSelected()
           && !(workspace.getCenter() instanceof ConnectionForm);
       boolean editingDeletedConnection = workspace.getCenter() instanceof ConnectionForm form
           && form.edits(row.connection());
       sidebar.removeConnection(row);
+      connectionRows.remove(row);
       row.button().setToggleGroup(null);
       if (showingDeletedConnection || editingDeletedConnection) {
         showSelectedConnection.run();
@@ -131,33 +184,89 @@ public final class MainView extends BorderPane {
       sidebar.focusAddButton();
     };
 
+    Consumer<Connection> addRow = connection -> {
+      var row = new ConnectionRow(connection, connections, edit, delete);
+      row.connectedProperty().addListener((observable, wasConnected, connected) -> {
+        if (connected && !row.button().isSelected()) {
+          connections.selectToggle(row.button());
+        } else if (row.button().isSelected() && (connected || workspace.getCenter() == terminal)) {
+          showSelectedConnection.run();
+        }
+        if (connected) {
+          settings.setVisible(false);
+          terminal.focusInput();
+        }
+      });
+      sidebar.addConnection(row);
+      connectionRows.add(row);
+    };
+    savedConnections.value().forEach(addRow);
+    if (!connectionRows.isEmpty()) {
+      connections.selectToggle(connectionRows.getFirst().button());
+    }
+
     Runnable addConnection = () -> {
       settings.setVisible(false);
       if (workspace.getCenter() instanceof ConnectionForm) {
         return;
       }
       openForm.accept(null, connection -> {
-        var row = new ConnectionRow(connection, connections, edit, delete);
-        row.connectedProperty().addListener((observable, wasConnected, connected) -> {
-          if (connected && !row.button().isSelected()) {
-            connections.selectToggle(row.button());
-          } else if (row.button().isSelected() && (connected || workspace.getCenter() == terminal)) {
-            showSelectedConnection.run();
-          }
-          if (connected) {
-            settings.setVisible(false);
-            terminal.focusInput();
-          }
-        });
-        sidebar.addConnection(row);
+        if (savedConnections.error() != null) {
+          return savedConnections.error();
+        }
+        List<Connection> changed = new ArrayList<>(connectionRows.stream()
+            .map(ConnectionRow::connection).toList());
+        changed.add(connection);
+        String error = saveConnections(storage, changed);
+        if (error != null) {
+          return error;
+        }
+        addRow.accept(connection);
+        ConnectionRow row = connectionRows.getLast();
         connections.selectToggle(row.button());
         var focusTarget = sidebar.isVisible() ? row.button() : sidebarToggle;
         focusTarget.requestFocus();
+        return null;
       });
     };
     sidebar.setOnAddConnection(addConnection);
     createConnection.setOnAction(event -> addConnection.run());
   }
+
+  public void applySavedTheme() {
+    setLightTheme(initialLightTheme);
+  }
+
+  private static Load<List<Connection>> loadConnections(JsonStore storage) {
+    try {
+      return new Load<>(storage.loadConnections(), null);
+    } catch (IOException error) {
+      return new Load<>(List.of(), "Could not load connections: " + error.getMessage());
+    }
+  }
+
+  private static Load<AppSettings> loadSettings(JsonStore storage) {
+    try {
+      return new Load<>(storage.loadSettings(), null);
+    } catch (IOException error) {
+      return new Load<>(AppSettings.defaults(), "Could not load settings: " + error.getMessage());
+    }
+  }
+
+  private static String saveConnections(JsonStore storage, List<Connection> connections) {
+    try {
+      storage.saveConnections(connections);
+      return null;
+    } catch (IOException error) {
+      return "Could not save connections: " + error.getMessage();
+    }
+  }
+
+  private static void showStorageError(String message) {
+    new Alert(Alert.AlertType.ERROR, message).showAndWait();
+  }
+
+  private record Load<T>(T value, String error) {}
 
   private void setLightTheme(boolean light) {
     var stylesheets = getScene().getStylesheets();

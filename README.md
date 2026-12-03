@@ -26,3 +26,11 @@ A modern SSH client built with Java and JavaFX, featuring an intelligent command
 ## Project Status
 
 Under active development.
+
+## Local data
+
+Saved SSH profiles and appearance settings are stored in `data/connections.json`
+and `data/settings.json`, relative to the directory where the application is
+started. The `data/` directory is ignored by Git. Profiles contain the private
+key **path**, not the key contents. Changes are written when you save, edit, or
+delete a connection or change a setting.

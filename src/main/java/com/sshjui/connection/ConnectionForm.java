@@ -1,6 +1,6 @@
 package com.sshjui.connection;
 
-import java.util.function.Consumer;
+import java.util.function.Function;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -16,7 +16,7 @@ import javafx.scene.layout.VBox;
 public final class ConnectionForm extends ScrollPane {
   private final Connection original;
 
-  public ConnectionForm(Connection original, Runnable onCancel, Consumer<Connection> onSave) {
+  public ConnectionForm(Connection original, Runnable onCancel, Function<Connection, String> onSave) {
     this.original = original;
     Connection initial = original == null ? new Connection("", "", 22, "", "") : original;
     Label title = new Label(original == null ? "Configure a new SSH connection" : "Edit SSH connection");
@@ -80,8 +80,9 @@ public final class ConnectionForm extends ScrollPane {
         return;
       }
 
-      onSave.accept(new Connection(connectionName, connectionHost, connectionPort,
+      String saveError = onSave.apply(new Connection(connectionName, connectionHost, connectionPort,
           connectionUsername, privateKey.getText().strip()));
+      error.setText(saveError == null ? "" : saveError);
     });
 
     FlowPane actions = new FlowPane(8, 8, cancel, test, save);

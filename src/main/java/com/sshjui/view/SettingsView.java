@@ -1,8 +1,8 @@
 package com.sshjui.view;
 
+import com.sshjui.storage.AppSettings;
 import java.util.List;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
+import java.util.function.Function;
 import javafx.collections.FXCollections;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -18,7 +18,7 @@ import javafx.scene.layout.VBox;
 final class SettingsView extends ScrollPane {
     private final Button back = new Button("Back");
 
-    SettingsView(BiConsumer<String, Integer> onTerminalAppearance, Consumer<Boolean> onLightTheme) {
+    SettingsView(AppSettings initial, String initialError, Function<AppSettings, String> onChange) {
         getStyleClass().add("settings-scroll");
         setFitToWidth(true);
         setHbarPolicy(ScrollBarPolicy.NEVER);
@@ -31,19 +31,27 @@ final class SettingsView extends ScrollPane {
         HBox header = new HBox(10, title, spacer, back);
         header.setAlignment(Pos.CENTER_LEFT);
 
-        ComboBox<String> theme = choices(List.of("Dark", "Light"), "Dark");
-        theme.valueProperty().addListener((observable, previous, selected) ->
-                onLightTheme.accept("Light".equals(selected)));
+        ComboBox<String> theme = choices(List.of("Dark", "Light"), initial.theme());
 
         ComboBox<String> font = choices(
-                List.of("Consolas", "Courier New", "Lucida Console", "Monospaced"), "Consolas");
-        ComboBox<Integer> size = choices(List.of(12, 13, 14, 15, 16, 18, 20), 15);
-        Runnable updateTerminal = () -> onTerminalAppearance.accept(font.getValue(), size.getValue());
-        font.valueProperty().addListener((observable, previous, selected) -> updateTerminal.run());
-        size.valueProperty().addListener((observable, previous, selected) -> updateTerminal.run());
+                List.of("Consolas", "Courier New", "Lucida Console", "Monospaced"), initial.fontFamily());
+        ComboBox<Integer> size = choices(List.of(12, 13, 14, 15, 16, 18, 20), initial.fontSize());
+        Label saveError = new Label();
+        saveError.setText(initialError == null ? "" : initialError);
+        saveError.getStyleClass().add("form-error");
+        saveError.setWrapText(true);
+        saveError.visibleProperty().bind(saveError.textProperty().isNotEmpty());
+        saveError.managedProperty().bind(saveError.visibleProperty());
+        Runnable updateSettings = () -> {
+            String error = onChange.apply(new AppSettings(theme.getValue(), font.getValue(), size.getValue()));
+            saveError.setText(error == null ? "" : error);
+        };
+        theme.valueProperty().addListener((observable, previous, selected) -> updateSettings.run());
+        font.valueProperty().addListener((observable, previous, selected) -> updateSettings.run());
+        size.valueProperty().addListener((observable, previous, selected) -> updateSettings.run());
 
         VBox content = new VBox(18, header, field("Theme", theme),
-                field("Terminal font", font), field("Terminal font size", size));
+                field("Terminal font", font), field("Terminal font size", size), saveError);
         content.getStyleClass().add("settings-view");
         content.setMaxWidth(620);
         StackPane container = new StackPane(content);
