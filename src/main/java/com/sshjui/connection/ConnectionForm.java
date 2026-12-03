@@ -1,17 +1,23 @@
 package com.sshjui.connection;
 
+import com.sshjui.icons.Icons;
+import java.io.File;
 import java.util.function.Function;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 
 public final class ConnectionForm extends ScrollPane {
   private final Connection original;
@@ -37,8 +43,35 @@ public final class ConnectionForm extends ScrollPane {
     HBox address = new HBox(12, hostField, portField);
 
     TextField username = new TextField(initial.username());
-    TextField privateKey = new TextField(initial.privateKeyPath());
-    privateKey.setPromptText("Path to private key");
+    TextArea privateKey = new TextArea(PrivateKeyInput.display(initial));
+    privateKey.setPromptText("path_private_key=\"...\" or private key contents");
+    privateKey.setPrefRowCount(1);
+    privateKey.setPrefHeight(36);
+    privateKey.setMinHeight(36);
+    privateKey.setMaxHeight(36);
+    privateKey.setWrapText(false);
+    privateKey.getStyleClass().add("private-key-input");
+    Button browseKey = new Button(null, Icons.load("more.svg"));
+    browseKey.getStyleClass().add("private-key-browse");
+    browseKey.setAccessibleText("Choose private key file");
+    browseKey.setTooltip(new Tooltip("Choose private key file"));
+    browseKey.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+    browseKey.setOnAction(event -> {
+      FileChooser chooser = new FileChooser();
+      chooser.setTitle("Choose private key file");
+      File selected = chooser.showOpenDialog(getScene().getWindow());
+      if (selected != null) {
+        privateKey.setText(PrivateKeyInput.pathText(selected.getAbsolutePath()));
+        privateKey.positionCaret(privateKey.getLength());
+      }
+    });
+    StackPane privateKeyInput = new StackPane(privateKey, browseKey);
+    StackPane.setAlignment(browseKey, Pos.CENTER_RIGHT);
+    StackPane.setMargin(browseKey, new Insets(0, 4, 0, 0));
+    Label privateKeyLabel = new Label("Private Key");
+    privateKeyLabel.getStyleClass().add("form-field-label");
+    privateKeyLabel.setLabelFor(privateKey);
+    VBox privateKeyField = new VBox(5, privateKeyLabel, privateKeyInput);
 
     // Form actions
     Button cancel = new Button("Cancel");
@@ -80,8 +113,16 @@ public final class ConnectionForm extends ScrollPane {
         return;
       }
 
+      PrivateKeyInput.Key key;
+      try {
+        key = PrivateKeyInput.parse(privateKey.getText());
+      } catch (IllegalArgumentException exception) {
+        error.setText(exception.getMessage());
+        privateKey.requestFocus();
+        return;
+      }
       String saveError = onSave.apply(new Connection(connectionName, connectionHost, connectionPort,
-          connectionUsername, privateKey.getText().strip()));
+          connectionUsername, key.path(), key.content()));
       error.setText(saveError == null ? "" : saveError);
     });
 
@@ -89,7 +130,7 @@ public final class ConnectionForm extends ScrollPane {
     actions.setAlignment(Pos.CENTER_RIGHT);
 
     VBox form = new VBox(14, title, field("Connection Name", name), address,
-        field("Username", username), field("Private Key", privateKey), error, actions);
+        field("Username", username), privateKeyField, error, actions);
     form.getStyleClass().add("connection-form");
     form.setMaxWidth(620);
     form.setMinHeight(Region.USE_PREF_SIZE);

@@ -322,6 +322,42 @@
   -fx-highlight-text-fill: -ui-text;
 }
 
+.connection-form .text-area.private-key-input {
+  -fx-background-color: -ui-panel;
+  -fx-background-insets: 0;
+  -fx-border-color: -ui-border;
+  -fx-text-fill: -ui-text;
+  -fx-prompt-text-fill: -ui-muted;
+  -fx-highlight-fill: -ui-selected;
+  -fx-highlight-text-fill: -ui-text;
+}
+
+.connection-form .text-area.private-key-input .content {
+  -fx-background-color: -ui-panel;
+  -fx-padding: 8px 48px 8px 10px;
+}
+
+.connection-form .text-area.private-key-input:focused {
+  -fx-border-color: -ui-focus;
+}
+
+.private-key-browse {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent;
+  -fx-padding: 4px 8px;
+  -fx-text-fill: -ui-secondary;
+  -fx-cursor: hand;
+}
+
+.private-key-browse:hover {
+  -fx-background-color: -ui-hover;
+  -fx-text-fill: -ui-text;
+}
+
+.private-key-browse:focused {
+  -fx-border-color: -ui-focus;
+}
+
 .connection-form .text-field:focused,
 .form-button:focused,
 .settings-choice:focused {

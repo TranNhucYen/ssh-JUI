@@ -3,6 +3,7 @@ package com.sshjui.storage;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
+import com.google.gson.annotations.SerializedName;
 import com.sshjui.connection.Connection;
 import java.io.IOException;
 import java.io.Reader;
@@ -32,11 +33,11 @@ public final class JsonStore {
           .anyMatch(connection -> connection == null || connection.name() == null
               || connection.name().isBlank() || connection.host() == null
               || connection.host().isBlank() || connection.username() == null
-              || connection.username().isBlank() || connection.privateKeyPath() == null
+              || connection.username().isBlank()
               || connection.port() < 1 || connection.port() > 65535)) {
         throw new IOException("Invalid connection data in " + file);
       }
-      return List.copyOf(saved.connections());
+      return saved.connections().stream().map(SavedConnection::toConnection).toList();
     } catch (JsonParseException | IllegalStateException error) {
       throw new IOException("Cannot read " + file, error);
     }
@@ -60,7 +61,8 @@ public final class JsonStore {
   }
 
   public void saveConnections(List<Connection> connections) throws IOException {
-    write("connections.json", new ConnectionFile(List.copyOf(connections)));
+    write("connections.json", new ConnectionFile(connections.stream()
+        .map(SavedConnection::fromConnection).toList()));
   }
 
   public void saveSettings(AppSettings settings) throws IOException {
@@ -84,5 +86,24 @@ public final class JsonStore {
     }
   }
 
-  private record ConnectionFile(List<Connection> connections) {}
+  private record ConnectionFile(List<SavedConnection> connections) {}
+
+  private record SavedConnection(String name, String host, int port, String username,
+                                 @SerializedName(value = "privateKeyPath", alternate = "path_private_key")
+                                 String privateKeyPath,
+                                 @SerializedName(value = "privateKeyContent", alternate = "private_key")
+                                 String privateKeyContent) {
+    private static SavedConnection fromConnection(Connection connection) {
+      String path = connection.privateKeyPath().isBlank() ? null : connection.privateKeyPath();
+      String content = path == null && !connection.privateKeyContent().isEmpty()
+          ? connection.privateKeyContent() : null;
+      return new SavedConnection(connection.name(), connection.host(), connection.port(),
+          connection.username(), path, content);
+    }
+
+    private Connection toConnection() {
+      return new Connection(name, host, port, username, privateKeyPath == null ? "" : privateKeyPath,
+          privateKeyContent == null ? "" : privateKeyContent);
+    }
+  }
 }

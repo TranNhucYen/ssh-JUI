@@ -31,6 +31,10 @@ Under active development.
 
 Saved SSH profiles and appearance settings are stored in `data/connections.json`
 and `data/settings.json`, relative to the directory where the application is
-started. The `data/` directory is ignored by Git. Profiles contain the private
-key **path**, not the key contents. Changes are written when you save, edit, or
-delete a connection or change a setting.
+started. The `data/` directory is ignored by Git. The Private Key field accepts
+`path_private_key="..."` or key contents pasted directly. Selecting a file
+inserts the path form into the field. The JSON saves one property per profile:
+`privateKeyPath` for a path or `privateKeyContent` for pasted contents. A saved
+key is plain text in the local JSON file, so protect that file and do not share
+it. Changes are written when you save, edit, or delete a connection or change
+a setting. Existing path-only profiles can still be opened.
