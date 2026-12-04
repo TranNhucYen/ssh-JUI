@@ -279,6 +279,12 @@
   -fx-padding: 0;
 }
 
+.terminal-suggestions .scroll-bar:vertical {
+  -fx-min-width: 8px;
+  -fx-pref-width: 8px;
+  -fx-max-width: 8px;
+}
+
 .terminal-suggestions .list-cell {
   -fx-background-color: transparent;
   -fx-padding: 0 10px;
