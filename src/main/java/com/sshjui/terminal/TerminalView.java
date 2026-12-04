@@ -31,6 +31,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javax.swing.JScrollBar;
 import javax.swing.SwingUtilities;
 
 public final class TerminalView extends VBox {
@@ -341,6 +342,7 @@ public final class TerminalView extends VBox {
 
   private static final class StyledWidget extends JediTermWidget {
     private final TerminalSettings settings;
+    private TerminalScrollBar scrollBar;
 
     StyledWidget(TerminalSettings settings) {
       super(settings);
@@ -353,9 +355,16 @@ public final class TerminalView extends VBox {
       return new StyledPanel(provider, buffer, style);
     }
 
+    @Override
+    protected JScrollBar createScrollBar() {
+      scrollBar = new TerminalScrollBar(() -> ((TerminalSettings) mySettingsProvider).light);
+      return scrollBar;
+    }
+
     void refreshAppearance() {
       myTerminal.getStyleState().setDefaultStyle(settings.getDefaultStyle());
       ((StyledPanel) getTerminalPanel()).refreshFont();
+      scrollBar.refreshTheme();
     }
   }
 

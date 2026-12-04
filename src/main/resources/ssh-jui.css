@@ -235,9 +235,12 @@
   -fx-font-size: 14px;
 }
 
-.terminal,
 .workspace-empty {
   -fx-padding: 15px 14px;
+}
+
+.terminal {
+  -fx-padding: 0 0 15px 14px;
 }
 
 .terminal-status {
