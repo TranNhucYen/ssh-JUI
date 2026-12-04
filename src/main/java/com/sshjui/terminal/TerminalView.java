@@ -55,6 +55,8 @@ public final class TerminalView extends VBox {
     getStyleClass().add("terminal");
     status.getStyleClass().add("terminal-status");
     status.setWrapText(true);
+    status.visibleProperty().bind(status.textProperty().isNotEmpty());
+    status.managedProperty().bind(status.visibleProperty());
 
     terminalContainer.getStyleClass().add("terminal-screen");
     terminalContainer.setMinHeight(0);

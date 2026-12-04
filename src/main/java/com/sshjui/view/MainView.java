@@ -222,7 +222,7 @@ public final class MainView extends BorderPane implements AutoCloseable {
               return;
             }
             row.setConnectionState(false, true);
-            terminal.setStatus("Connected to " + row.connection().address());
+            terminal.setStatus("");
             terminal.setInputEnabled(true);
             terminal.focusTerminal();
           }),
