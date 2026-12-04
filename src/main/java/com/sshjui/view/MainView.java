@@ -77,6 +77,21 @@ public final class MainView extends BorderPane implements AutoCloseable {
     // Sidebar
     ToggleGroup connections = new ToggleGroup();
     var sidebar = new SidebarView(widthProperty());
+    // Persist sidebar drag-and-drop order alongside the saved connections.
+    sidebar.setOnReorder(order -> {
+      if (savedConnections.error() != null) {
+        showStorageError(savedConnections.error());
+        return false;
+      }
+      String error = saveConnections(storage, order.stream().map(ConnectionRow::connection).toList());
+      if (error != null) {
+        showStorageError(error);
+        return false;
+      }
+      connectionRows.clear();
+      connectionRows.addAll(order);
+      return true;
+    });
     var settings = new SettingsView(savedSettings.value(), savedSettings.error(), updated -> {
       currentSettings[0] = updated;
       terminals.values().forEach(terminal -> {

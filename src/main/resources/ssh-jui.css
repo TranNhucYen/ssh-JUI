@@ -109,6 +109,19 @@
   -fx-background-color: -ui-selected;
 }
 
+.connection-row {
+  -fx-border-color: transparent;
+  -fx-border-width: 2px 0;
+}
+
+.connection-row.drop-before {
+  -fx-border-color: -ui-focus transparent transparent transparent;
+}
+
+.connection-row.drop-after {
+  -fx-border-color: transparent transparent -ui-focus transparent;
+}
+
 .connection-title,
 .connection-address,
 .settings-button {
