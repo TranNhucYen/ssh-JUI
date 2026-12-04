@@ -14,10 +14,14 @@ version = "0.1.0"
 
 repositories {
     mavenCentral()
+    maven("https://packages.jetbrains.team/maven/p/ij/intellij-dependencies")
 }
 
 dependencies {
     implementation("com.google.code.gson:gson:2.10.1")
+    implementation("com.hierynomus:sshj:0.41.2")
+    implementation("org.jetbrains.jediterm:jediterm-core:3.76")
+    implementation("org.jetbrains.jediterm:jediterm-ui:3.76")
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
@@ -34,7 +38,7 @@ java {
 
 javafx {
     version = "25"
-    modules = listOf("javafx.controls", "javafx.fxml")
+    modules = listOf("javafx.controls", "javafx.fxml", "javafx.swing")
 }
 
 application {

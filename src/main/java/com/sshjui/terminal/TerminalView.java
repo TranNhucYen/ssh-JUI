@@ -1,6 +1,19 @@
 package com.sshjui.terminal;
 
+import com.jediterm.terminal.CursorShape;
+import com.jediterm.terminal.TerminalColor;
+import com.jediterm.terminal.TextStyle;
+import com.jediterm.terminal.model.StyleState;
+import com.jediterm.terminal.model.TerminalTextBuffer;
+import com.jediterm.terminal.ui.JediTermWidget;
+import com.jediterm.terminal.ui.TerminalPanel;
+import com.jediterm.terminal.ui.settings.DefaultSettingsProvider;
+import com.jediterm.terminal.ui.settings.SettingsProvider;
+import com.sshjui.connection.SshShell;
 import com.sshjui.terminal.TerminalCommand.Suggestion;
+import java.awt.Font;
+import javafx.application.Platform;
+import javafx.embed.swing.SwingNode;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -9,13 +22,16 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javax.swing.SwingUtilities;
 
 public final class TerminalView extends VBox {
   private static final int ROW_HEIGHT = 30;
@@ -23,9 +39,16 @@ public final class TerminalView extends VBox {
 
   private final CommandSuggestions commandSuggestions = new CommandSuggestions(new TerminalCommand().commands());
   private final Label status = new Label();
+  private final SwingNode terminalNode = new SwingNode();
+  private final StackPane terminalContainer = new StackPane(terminalNode);
   private final TextField input = new TextField();
   private final ListView<Suggestion> suggestions = new ListView<>();
+  private final TerminalSettings terminalSettings = new TerminalSettings();
   private CommandSuggestions.Result currentResult;
+  private volatile SshTtyConnector connector;
+  private JediTermWidget widget;
+  private volatile SshShell shell;
+  private volatile boolean inputEnabled;
 
   public TerminalView() {
     super(4);
@@ -33,11 +56,14 @@ public final class TerminalView extends VBox {
     status.getStyleClass().add("terminal-status");
     status.setWrapText(true);
 
-    // Command input
+    terminalContainer.getStyleClass().add("terminal-screen");
+    terminalContainer.setMinHeight(0);
+    VBox.setVgrow(terminalContainer, Priority.ALWAYS);
+
     Label prompt = new Label("$");
     prompt.getStyleClass().add("terminal-prompt");
-    input.setPromptText("Type a Linux command");
-    input.setAccessibleText("Terminal command");
+    input.setPromptText("Compose a command; Enter inserts it in the terminal");
+    input.setAccessibleText("Compose command to insert in terminal");
     input.getStyleClass().add("terminal-input");
     input.textProperty().addListener((observable, previous, text) -> updateSuggestions());
     input.caretPositionProperty().addListener((observable, previous, position) -> updateSuggestions());
@@ -52,7 +78,6 @@ public final class TerminalView extends VBox {
     promptLine.setAlignment(Pos.CENTER_LEFT);
     HBox.setHgrow(input, Priority.ALWAYS);
 
-    // Command suggestions
     suggestions.setAccessibleText("Linux command suggestions");
     suggestions.setVisible(false);
     suggestions.getStyleClass().add("terminal-suggestions");
@@ -65,7 +90,71 @@ public final class TerminalView extends VBox {
     suggestions.setCellFactory(list -> createSuggestionCell());
     VBox.setMargin(suggestions, new Insets(0, 0, 0, 17));
 
-    getChildren().addAll(status, promptLine, suggestions);
+    getChildren().addAll(status, terminalContainer, suggestions, promptLine);
+  }
+
+  public void attachShell(SshShell shell) {
+    this.shell = shell;
+    SshTtyConnector active = new SshTtyConnector(shell::send,
+        size -> shell.resize(size.getColumns(), size.getRows()));
+    connector = active;
+    SwingUtilities.invokeLater(() -> {
+      JediTermWidget created = new StyledWidget(terminalSettings);
+      Platform.runLater(() -> {
+        if (connector != active) {
+          SwingUtilities.invokeLater(created::close);
+          return;
+        }
+        widget = created;
+        terminalNode.setContent(created);
+        SwingUtilities.invokeLater(() -> {
+          created.createTerminalSession(active);
+          created.start();
+          if (inputEnabled) {
+            created.requestFocusInWindow();
+          }
+        });
+      });
+    });
+  }
+
+  public void setInputEnabled(boolean enabled) {
+    inputEnabled = enabled;
+    input.setDisable(!enabled);
+    terminalContainer.setDisable(!enabled);
+  }
+
+  public void clearOutput() {
+    SshTtyConnector oldConnector = connector;
+    connector = null;
+    if (oldConnector != null) {
+      oldConnector.close();
+    }
+    JediTermWidget oldWidget = widget;
+    widget = null;
+    shell = null;
+    terminalNode.setContent(null);
+    if (oldWidget != null) {
+      SwingUtilities.invokeLater(oldWidget::close);
+    }
+  }
+
+  public void appendOutput(SshShell source, String text) {
+    SshTtyConnector active = connector;
+    if (shell == source && active != null) {
+      active.accept(text);
+    }
+  }
+
+  public void finishOutput() {
+    SshTtyConnector active = connector;
+    if (active != null) {
+      active.close();
+    }
+  }
+
+  public void dispose() {
+    clearOutput();
   }
 
   public void setStatus(String message) {
@@ -75,12 +164,34 @@ public final class TerminalView extends VBox {
 
   public void setAppearance(String fontFamily, int fontSize) {
     setStyle("-fx-font-family: \"" + fontFamily + "\"; -fx-font-size: " + fontSize + "px;");
+    terminalSettings.fontFamily = fontFamily;
+    terminalSettings.fontSize = fontSize;
+    JediTermWidget active = widget;
+    if (active instanceof StyledWidget styled) {
+      SwingUtilities.invokeLater(styled::refreshAppearance);
+    }
     suggestions.setFixedCellSize(Math.max(ROW_HEIGHT, Math.ceil(fontSize * 1.5)));
     updateSuggestionHeight();
   }
 
+  public void setLightTheme(boolean light) {
+    terminalSettings.light = light;
+    JediTermWidget active = widget;
+    if (active instanceof StyledWidget styled) {
+      SwingUtilities.invokeLater(styled::refreshAppearance);
+    }
+  }
+
   public void focusInput() {
     input.requestFocus();
+  }
+
+  public void focusTerminal() {
+    terminalNode.requestFocus();
+    JediTermWidget active = widget;
+    if (active != null) {
+      SwingUtilities.invokeLater(active::requestFocusInWindow);
+    }
   }
 
   private void updateSuggestions() {
@@ -100,6 +211,19 @@ public final class TerminalView extends VBox {
   }
 
   private void handleKey(KeyEvent event) {
+    if (event.getCode() == KeyCode.ENTER) {
+      String command = input.getText();
+      if (command.indexOf('\n') >= 0 || command.indexOf('\r') >= 0) {
+        status.setText("Only one line can be inserted at a time.");
+      } else if (!command.isEmpty() && shell != null) {
+        shell.send(command);
+        input.clear();
+        suggestions.setVisible(false);
+        focusTerminal();
+      }
+      event.consume();
+      return;
+    }
     if (!suggestions.isVisible()) {
       return;
     }
@@ -120,7 +244,6 @@ public final class TerminalView extends VBox {
         }
         complete(selection.getSelectedItem());
       }
-      case ENTER -> complete(selection.getSelectedItem());
       case ESCAPE -> suggestions.setVisible(false);
       default -> {
         return;
@@ -130,10 +253,7 @@ public final class TerminalView extends VBox {
   }
 
   private void complete(Suggestion suggestion) {
-    if (suggestion == null) {
-      return;
-    }
-    if (currentResult == null) {
+    if (suggestion == null || currentResult == null) {
       return;
     }
     String text = input.getText();
@@ -184,5 +304,74 @@ public final class TerminalView extends VBox {
         setGraphic(content);
       }
     };
+  }
+
+  private static final class TerminalSettings extends DefaultSettingsProvider {
+    private volatile String fontFamily = "Consolas";
+    private volatile int fontSize = 15;
+    private volatile boolean light;
+
+    @Override
+    public Font getTerminalFont() {
+      return new Font(fontFamily, Font.PLAIN, fontSize);
+    }
+
+    @Override
+    public float getTerminalFontSize() {
+      return fontSize;
+    }
+
+    @Override
+    public TerminalColor getDefaultForeground() {
+      return light ? TerminalColor.rgb(31, 41, 55) : TerminalColor.rgb(230, 231, 235);
+    }
+
+    @Override
+    public TerminalColor getDefaultBackground() {
+      return light ? TerminalColor.WHITE : TerminalColor.rgb(21, 23, 27);
+    }
+
+    @Override
+    public TextStyle getDefaultStyle() {
+      return new TextStyle(getDefaultForeground(), getDefaultBackground());
+    }
+  }
+
+  private static final class StyledWidget extends JediTermWidget {
+    private final TerminalSettings settings;
+
+    StyledWidget(TerminalSettings settings) {
+      super(settings);
+      this.settings = settings;
+    }
+
+    @Override
+    protected TerminalPanel createTerminalPanel(SettingsProvider provider, StyleState style,
+        TerminalTextBuffer buffer) {
+      return new StyledPanel(provider, buffer, style);
+    }
+
+    void refreshAppearance() {
+      myTerminal.getStyleState().setDefaultStyle(settings.getDefaultStyle());
+      ((StyledPanel) getTerminalPanel()).refreshFont();
+    }
+  }
+
+  private static final class StyledPanel extends TerminalPanel {
+    StyledPanel(SettingsProvider provider, TerminalTextBuffer buffer, StyleState style) {
+      super(provider, buffer, style);
+      setDefaultCursorShape(CursorShape.BLINK_VERTICAL_BAR);
+    }
+
+    @Override
+    public void setCursorShape(CursorShape shape) {
+      super.setCursorShape(shape != null && !shape.isBlinking()
+          ? CursorShape.STEADY_VERTICAL_BAR : CursorShape.BLINK_VERTICAL_BAR);
+    }
+
+    void refreshFont() {
+      reinitFontAndResize();
+      repaint();
+    }
   }
 }

@@ -25,9 +25,10 @@ class JsonStoreTest {
     assertEquals(AppSettings.defaults(), store.loadSettings());
 
     Connection connection = new Connection("Production", "example.com", 2222, "admin",
-        "C:\\keys\\id_ed25519");
+        "C:\\keys\\id_ed25519", "", "file key secret");
     Connection pastedKey = new Connection("Backup", "backup.example.com", 22, "admin",
-        "", "-----BEGIN OPENSSH PRIVATE KEY-----\npasted\n-----END OPENSSH PRIVATE KEY-----\n");
+        "", "-----BEGIN OPENSSH PRIVATE KEY-----\npasted\n-----END OPENSSH PRIVATE KEY-----\n",
+        "pasted key secret");
     AppSettings settings = new AppSettings("Light", "Monospaced", 18);
     store.saveConnections(List.of(connection, pastedKey));
     store.saveSettings(settings);
@@ -40,8 +41,10 @@ class JsonStoreTest {
     var saved = JsonParser.parseString(json).getAsJsonObject().getAsJsonArray("connections");
     assertTrue(saved.get(0).getAsJsonObject().has("privateKeyPath"));
     assertFalse(saved.get(0).getAsJsonObject().has("privateKeyContent"));
+    assertEquals("file key secret", saved.get(0).getAsJsonObject().get("passphrase").getAsString());
     assertFalse(saved.get(1).getAsJsonObject().has("privateKeyPath"));
     assertTrue(saved.get(1).getAsJsonObject().has("privateKeyContent"));
+    assertEquals("pasted key secret", saved.get(1).getAsJsonObject().get("passphrase").getAsString());
   }
 
   @Test

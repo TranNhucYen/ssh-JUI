@@ -22,6 +22,7 @@ A modern SSH client built with Java and JavaFX, featuring an intelligent command
 - JavaFX
 - Gradle
 - SSHJ
+- JediTerm
 
 ## Project Status
 

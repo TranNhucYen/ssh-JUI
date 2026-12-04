@@ -18,6 +18,7 @@ public final class Main extends Application {
         stage.setMinWidth(680);
         stage.setMinHeight(450);
         stage.setScene(scene);
+        stage.setOnCloseRequest(event -> mainView.close());
         stage.show();
     }
 

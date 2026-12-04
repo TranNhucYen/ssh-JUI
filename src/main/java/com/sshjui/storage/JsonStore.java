@@ -92,18 +92,19 @@ public final class JsonStore {
                                  @SerializedName(value = "privateKeyPath", alternate = "path_private_key")
                                  String privateKeyPath,
                                  @SerializedName(value = "privateKeyContent", alternate = "private_key")
-                                 String privateKeyContent) {
+                                 String privateKeyContent, String passphrase) {
     private static SavedConnection fromConnection(Connection connection) {
       String path = connection.privateKeyPath().isBlank() ? null : connection.privateKeyPath();
       String content = path == null && !connection.privateKeyContent().isEmpty()
           ? connection.privateKeyContent() : null;
       return new SavedConnection(connection.name(), connection.host(), connection.port(),
-          connection.username(), path, content);
+          connection.username(), path, content,
+          connection.passphrase().isEmpty() ? null : connection.passphrase());
     }
 
     private Connection toConnection() {
       return new Connection(name, host, port, username, privateKeyPath == null ? "" : privateKeyPath,
-          privateKeyContent == null ? "" : privateKeyContent);
+          privateKeyContent == null ? "" : privateKeyContent, passphrase == null ? "" : passphrase);
     }
   }
 }

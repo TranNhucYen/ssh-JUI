@@ -3,6 +3,7 @@ package com.sshjui.view;
 import com.sshjui.connection.Connection;
 import com.sshjui.connection.ConnectionForm;
 import com.sshjui.connection.ConnectionRow;
+import com.sshjui.connection.SshShell;
 import com.sshjui.icons.Icons;
 import com.sshjui.storage.AppSettings;
 import com.sshjui.storage.JsonStore;
@@ -11,11 +12,16 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import javafx.geometry.Pos;
+import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -26,15 +32,19 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-public final class MainView extends BorderPane {
+public final class MainView extends BorderPane implements AutoCloseable {
   private static final String LIGHT_STYLESHEET = Objects.requireNonNull(
       MainView.class.getResource("/ssh-jui-light.css")).toExternalForm();
   private final boolean initialLightTheme;
+  private final Map<ConnectionRow, TerminalView> terminals = new HashMap<>();
+  private final Map<ConnectionRow, SshShell> shells = new HashMap<>();
+  private final Set<ConnectionRow> attemptedConnections = new HashSet<>();
 
   public MainView() {
     JsonStore storage = new JsonStore(Path.of("data"));
     Load<List<Connection>> savedConnections = loadConnections(storage);
     Load<AppSettings> savedSettings = loadSettings(storage);
+    AppSettings[] currentSettings = {savedSettings.value()};
     initialLightTheme = savedSettings.value().theme().equals("Light");
     List<ConnectionRow> connectionRows = new ArrayList<>();
 
@@ -60,7 +70,6 @@ public final class MainView extends BorderPane {
     disconnectedHint.setWrapText(true);
     VBox disconnectedWorkspace = new VBox(disconnectedHint);
     disconnectedWorkspace.getStyleClass().add("workspace-empty");
-    var terminal = new TerminalView();
     BorderPane workspace = new BorderPane(emptyWorkspace);
     workspace.setTop(tabs);
     workspace.getStyleClass().add("workspace");
@@ -68,9 +77,12 @@ public final class MainView extends BorderPane {
     // Sidebar
     ToggleGroup connections = new ToggleGroup();
     var sidebar = new SidebarView(widthProperty());
-    terminal.setAppearance(savedSettings.value().fontFamily(), savedSettings.value().fontSize());
     var settings = new SettingsView(savedSettings.value(), savedSettings.error(), updated -> {
-      terminal.setAppearance(updated.fontFamily(), updated.fontSize());
+      currentSettings[0] = updated;
+      terminals.values().forEach(terminal -> {
+        terminal.setAppearance(updated.fontFamily(), updated.fontSize());
+        terminal.setLightTheme(updated.theme().equals("Light"));
+      });
       setLightTheme(updated.theme().equals("Light"));
       if (savedSettings.error() != null) {
         return savedSettings.error();
@@ -116,12 +128,12 @@ public final class MainView extends BorderPane {
       var row = (ConnectionRow) selected.getUserData();
       var connection = row.connection();
       tabTitle.setText(connection.name());
-      if (!row.connectedProperty().get()) {
+      if (!row.connectedProperty().get() && !row.isConnecting()
+          && !attemptedConnections.contains(row)) {
         workspace.setCenter(disconnectedWorkspace);
         return;
       }
-      terminal.setStatus("Connected to " + connection.address());
-      workspace.setCenter(terminal);
+      workspace.setCenter(terminals.get(row));
     };
     connections.selectedToggleProperty().addListener((observable, previous, selected) -> {
       if (selected != null) {
@@ -154,6 +166,8 @@ public final class MainView extends BorderPane {
       if (error != null) {
         return error;
       }
+      disconnect(row);
+      attemptedConnections.remove(row);
       row.update(updated);
       connections.selectToggle(row.button());
       showSelectedConnection.run();
@@ -171,12 +185,18 @@ public final class MainView extends BorderPane {
         showStorageError(error);
         return;
       }
+      disconnect(row);
       boolean showingDeletedConnection = row.button().isSelected()
           && !(workspace.getCenter() instanceof ConnectionForm);
       boolean editingDeletedConnection = workspace.getCenter() instanceof ConnectionForm form
           && form.edits(row.connection());
       sidebar.removeConnection(row);
       connectionRows.remove(row);
+      TerminalView removedTerminal = terminals.remove(row);
+      if (removedTerminal != null) {
+        removedTerminal.dispose();
+      }
+      attemptedConnections.remove(row);
       row.button().setToggleGroup(null);
       if (showingDeletedConnection || editingDeletedConnection) {
         showSelectedConnection.run();
@@ -184,17 +204,60 @@ public final class MainView extends BorderPane {
       sidebar.focusAddButton();
     };
 
+    Consumer<ConnectionRow> connect = row -> {
+      TerminalView terminal = terminals.get(row);
+      disconnect(row);
+      terminal.clearOutput();
+      terminal.setInputEnabled(false);
+      terminal.setStatus("Connecting to " + row.connection().address() + "...");
+      row.setConnectionState(true, false);
+      attemptedConnections.add(row);
+      if (!row.button().isSelected()) {
+        connections.selectToggle(row.button());
+      }
+      SshShell[] holder = new SshShell[1];
+      SshShell shell = new SshShell(row.connection(),
+          () -> Platform.runLater(() -> {
+            if (shells.get(row) != holder[0]) {
+              return;
+            }
+            row.setConnectionState(false, true);
+            terminal.setStatus("Connected to " + row.connection().address());
+            terminal.setInputEnabled(true);
+            terminal.focusTerminal();
+          }),
+          text -> terminal.appendOutput(holder[0], text),
+          reason -> Platform.runLater(() -> {
+            if (shells.get(row) != holder[0]) {
+              return;
+            }
+            shells.remove(row);
+            terminal.finishOutput();
+            row.setConnectionState(false, false);
+            terminal.setInputEnabled(false);
+            terminal.setStatus("Disconnected: " + reason);
+            if (row.button().isSelected()) {
+              workspace.setCenter(terminal);
+            }
+          }));
+      holder[0] = shell;
+      shells.put(row, shell);
+      terminal.attachShell(shell);
+      showSelectedConnection.run();
+      shell.start();
+    };
     Consumer<Connection> addRow = connection -> {
-      var row = new ConnectionRow(connection, connections, edit, delete);
+      var row = new ConnectionRow(connection, connections, edit, delete, connect, this::disconnect);
+      TerminalView terminal = new TerminalView();
+      terminal.setAppearance(currentSettings[0].fontFamily(), currentSettings[0].fontSize());
+      terminal.setLightTheme(currentSettings[0].theme().equals("Light"));
+      terminal.setInputEnabled(false);
+      terminals.put(row, terminal);
       row.connectedProperty().addListener((observable, wasConnected, connected) -> {
         if (connected && !row.button().isSelected()) {
           connections.selectToggle(row.button());
         } else if (row.button().isSelected() && (connected || workspace.getCenter() == terminal)) {
           showSelectedConnection.run();
-        }
-        if (connected) {
-          settings.setVisible(false);
-          terminal.focusInput();
         }
       });
       sidebar.addConnection(row);
@@ -235,6 +298,29 @@ public final class MainView extends BorderPane {
 
   public void applySavedTheme() {
     setLightTheme(initialLightTheme);
+  }
+
+  private void disconnect(ConnectionRow row) {
+    SshShell shell = shells.remove(row);
+    if (shell != null) {
+      Thread.ofVirtual().start(shell::close);
+    }
+    row.setConnectionState(false, false);
+    TerminalView terminal = terminals.get(row);
+    if (terminal != null) {
+      terminal.finishOutput();
+      terminal.setInputEnabled(false);
+      terminal.setStatus("Disconnected.");
+    }
+  }
+
+  @Override
+  public void close() {
+    terminals.values().forEach(TerminalView::dispose);
+    for (SshShell shell : shells.values()) {
+      shell.close();
+    }
+    shells.clear();
   }
 
   private static Load<List<Connection>> loadConnections(JsonStore storage) {

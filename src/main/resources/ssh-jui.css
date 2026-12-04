@@ -253,6 +253,10 @@
   -fx-text-fill: -ui-success;
 }
 
+.terminal-screen {
+  -fx-background-color: -ui-background;
+}
+
 .terminal-input {
   -fx-background-color: transparent;
   -fx-background-insets: 0;

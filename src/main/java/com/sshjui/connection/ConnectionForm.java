@@ -7,6 +7,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -72,6 +73,9 @@ public final class ConnectionForm extends ScrollPane {
     privateKeyLabel.getStyleClass().add("form-field-label");
     privateKeyLabel.setLabelFor(privateKey);
     VBox privateKeyField = new VBox(5, privateKeyLabel, privateKeyInput);
+    PasswordField passphrase = new PasswordField();
+    passphrase.setText(initial.passphrase());
+    passphrase.setPromptText("Private key passphrase");
 
     // Form actions
     Button cancel = new Button("Cancel");
@@ -122,7 +126,7 @@ public final class ConnectionForm extends ScrollPane {
         return;
       }
       String saveError = onSave.apply(new Connection(connectionName, connectionHost, connectionPort,
-          connectionUsername, key.path(), key.content()));
+          connectionUsername, key.path(), key.content(), passphrase.getText()));
       error.setText(saveError == null ? "" : saveError);
     });
 
@@ -130,7 +134,8 @@ public final class ConnectionForm extends ScrollPane {
     actions.setAlignment(Pos.CENTER_RIGHT);
 
     VBox form = new VBox(14, title, field("Connection Name", name), address,
-        field("Username", username), privateKeyField, error, actions);
+        field("Username", username), privateKeyField, field("Passphrase (optional)", passphrase),
+        error, actions);
     form.getStyleClass().add("connection-form");
     form.setMaxWidth(620);
     form.setMinHeight(Region.USE_PREF_SIZE);

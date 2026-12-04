@@ -26,10 +26,12 @@ public final class ConnectionRow extends StackPane {
   private final ToggleButton card = new ToggleButton();
   private final MenuButton menu = new MenuButton();
   private final ReadOnlyBooleanWrapper connected = new ReadOnlyBooleanWrapper();
+  private final ReadOnlyBooleanWrapper connecting = new ReadOnlyBooleanWrapper();
   private Connection connection;
 
   public ConnectionRow(Connection connection, ToggleGroup group,
-      Consumer<ConnectionRow> onEdit, Consumer<ConnectionRow> onDelete) {
+      Consumer<ConnectionRow> onEdit, Consumer<ConnectionRow> onDelete,
+      Consumer<ConnectionRow> onConnect, Consumer<ConnectionRow> onDisconnect) {
     name.getStyleClass().add("connection-title");
     address.getStyleClass().add("connection-address");
     var icon = Icons.load("server.svg");
@@ -37,9 +39,10 @@ public final class ConnectionRow extends StackPane {
     Label status = new Label();
     status.getStyleClass().add("connection-status");
     status.setMinWidth(Region.USE_PREF_SIZE);
-    status.textProperty().bind(Bindings.when(connected).then("Connected").otherwise("Disconnected"));
-    connected.addListener((observable, wasConnected, isConnected) ->
-        status.pseudoClassStateChanged(CONNECTED, isConnected));
+    status.textProperty().bind(Bindings.when(connected).then("Connected")
+        .otherwise(Bindings.when(connecting).then("Connecting").otherwise("Disconnected")));
+    connected
+        .addListener((observable, wasConnected, isConnected) -> status.pseudoClassStateChanged(CONNECTED, isConnected));
     HBox title = new HBox(10, icon, name, status);
     title.setAlignment(Pos.CENTER_LEFT);
 
@@ -53,11 +56,11 @@ public final class ConnectionRow extends StackPane {
 
     // Item actions menu
     MenuItem connect = new MenuItem("Connect");
-    connect.disableProperty().bind(connected);
-    connect.setOnAction(event -> connected.set(true));
+    connect.disableProperty().bind(connected.or(connecting));
+    connect.setOnAction(event -> onConnect.accept(this));
     MenuItem disconnect = new MenuItem("Disconnect");
-    disconnect.disableProperty().bind(connected.not());
-    disconnect.setOnAction(event -> connected.set(false));
+    disconnect.disableProperty().bind(connected.not().and(connecting.not()));
+    disconnect.setOnAction(event -> onDisconnect.accept(this));
     MenuItem delete = new MenuItem("Delete");
     delete.setOnAction(event -> onDelete.accept(this));
     MenuItem edit = new MenuItem("Edit");
@@ -82,6 +85,15 @@ public final class ConnectionRow extends StackPane {
 
   public ReadOnlyBooleanProperty connectedProperty() {
     return connected.getReadOnlyProperty();
+  }
+
+  public boolean isConnecting() {
+    return connecting.get();
+  }
+
+  public void setConnectionState(boolean isConnecting, boolean isConnected) {
+    connecting.set(isConnecting);
+    connected.set(isConnected);
   }
 
   public void update(Connection connection) {
