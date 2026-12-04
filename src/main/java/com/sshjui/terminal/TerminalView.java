@@ -12,6 +12,9 @@ import com.jediterm.terminal.ui.settings.SettingsProvider;
 import com.sshjui.connection.SshShell;
 import com.sshjui.terminal.TerminalCommand.Suggestion;
 import java.awt.Font;
+import java.awt.KeyEventDispatcher;
+import java.awt.KeyboardFocusManager;
+import java.awt.event.KeyEvent;
 import javafx.application.Platform;
 import javafx.embed.swing.SwingNode;
 import javafx.geometry.Insets;
@@ -23,7 +26,6 @@ import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
@@ -45,9 +47,10 @@ public final class TerminalView extends VBox {
   private final TextField input = new TextField();
   private final ListView<Suggestion> suggestions = new ListView<>();
   private final TerminalSettings terminalSettings = new TerminalSettings();
+  private final KeyEventDispatcher terminalShortcut = this::handleSwingShortcut;
   private CommandSuggestions.Result currentResult;
   private volatile SshTtyConnector connector;
-  private JediTermWidget widget;
+  private volatile JediTermWidget widget;
   private volatile SshShell shell;
   private volatile boolean inputEnabled;
 
@@ -70,7 +73,9 @@ public final class TerminalView extends VBox {
     input.getStyleClass().add("terminal-input");
     input.textProperty().addListener((observable, previous, text) -> updateSuggestions());
     input.caretPositionProperty().addListener((observable, previous, position) -> updateSuggestions());
-    input.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKey);
+    input.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, this::handleKey);
+    terminalNode.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, this::handleTerminalShortcut);
+    KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(terminalShortcut);
     input.focusedProperty().addListener((observable, previous, focused) -> {
       if (!focused) {
         suggestions.setVisible(false);
@@ -157,6 +162,7 @@ public final class TerminalView extends VBox {
   }
 
   public void dispose() {
+    KeyboardFocusManager.getCurrentKeyboardFocusManager().removeKeyEventDispatcher(terminalShortcut);
     clearOutput();
   }
 
@@ -213,7 +219,14 @@ public final class TerminalView extends VBox {
     suggestions.setPrefHeight(rows * suggestions.getFixedCellSize() + 2);
   }
 
-  private void handleKey(KeyEvent event) {
+  private void handleKey(javafx.scene.input.KeyEvent event) {
+    if (isFocusShortcut(event)) {
+      if (inputEnabled) {
+        focusTerminal();
+      }
+      event.consume();
+      return;
+    }
     if (event.getCode() == KeyCode.ENTER) {
       String command = input.getText();
       if (command.indexOf('\n') >= 0 || command.indexOf('\r') >= 0) {
@@ -253,6 +266,33 @@ public final class TerminalView extends VBox {
       }
     }
     event.consume();
+  }
+
+  private void handleTerminalShortcut(javafx.scene.input.KeyEvent event) {
+    if (inputEnabled && isFocusShortcut(event)) {
+      focusInput();
+      event.consume();
+    }
+  }
+
+  private static boolean isFocusShortcut(javafx.scene.input.KeyEvent event) {
+    return event.getCode() == KeyCode.BACK_QUOTE && event.isControlDown()
+        && !event.isAltDown() && !event.isMetaDown() && !event.isShiftDown();
+  }
+
+  private boolean handleSwingShortcut(KeyEvent event) {
+    // Swing receives terminal keystrokes before JavaFX can handle them.
+    JediTermWidget active = widget;
+    if (!inputEnabled || active == null || event.getID() != KeyEvent.KEY_PRESSED
+        || event.getKeyCode() != KeyEvent.VK_BACK_QUOTE || !event.isControlDown()
+        || event.isAltDown() || event.isMetaDown() || event.isShiftDown()
+        || (event.getComponent() != active
+            && !SwingUtilities.isDescendingFrom(event.getComponent(), active))) {
+      return false;
+    }
+    Platform.runLater(this::focusInput);
+    event.consume();
+    return true;
   }
 
   private void complete(Suggestion suggestion) {
