@@ -2,7 +2,9 @@ package com.sshjui.connection;
 
 import com.sshjui.icons.Icons;
 import java.io.File;
+import java.util.List;
 import java.util.function.Function;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -11,6 +13,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputControl;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
@@ -21,6 +24,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 
 public final class ConnectionForm extends ScrollPane {
+  private static final String NOT_TESTED = "Connection not tested yet.";
   private final Connection original;
 
   public ConnectionForm(Connection original, Runnable onCancel, Function<Connection, String> onSave) {
@@ -85,7 +89,9 @@ public final class ConnectionForm extends ScrollPane {
 
     Button test = new Button("Test Connection");
     test.getStyleClass().add("form-button");
-    test.setDisable(true);
+    test.setMinWidth(150);
+    test.setPrefWidth(150);
+    test.setMaxWidth(150);
 
     // Validation feedback
     Label error = new Label();
@@ -94,15 +100,20 @@ public final class ConnectionForm extends ScrollPane {
     error.visibleProperty().bind(error.textProperty().isNotEmpty());
     error.managedProperty().bind(error.visibleProperty());
 
-    Button save = new Button("Save Connection");
-    save.getStyleClass().addAll("form-button", "form-primary-button");
-    save.setOnAction(event -> {
+    Label testStatus = new Label(NOT_TESTED);
+    testStatus.getStyleClass().add("form-test-status");
+    testStatus.setWrapText(true);
+    testStatus.setMinHeight(24);
+
+    Function<Boolean, Connection> readConnection = requireName -> {
       String connectionName = name.getText().strip();
       String connectionHost = host.getText().strip();
       String connectionUsername = username.getText().strip();
-      if (connectionName.isEmpty() || connectionHost.isEmpty() || connectionUsername.isEmpty()) {
-        error.setText("Enter a connection name, host, and username.");
-        return;
+      if ((requireName && connectionName.isEmpty()) || connectionHost.isEmpty()
+          || connectionUsername.isEmpty()) {
+        error.setText(requireName ? "Enter a connection name, host, and username."
+            : "Enter a host and username.");
+        return null;
       }
 
       int connectionPort;
@@ -114,7 +125,7 @@ public final class ConnectionForm extends ScrollPane {
       } catch (NumberFormatException exception) {
         error.setText("Enter a port from 1 to 65535.");
         port.requestFocus();
-        return;
+        return null;
       }
 
       PrivateKeyInput.Key key;
@@ -123,19 +134,75 @@ public final class ConnectionForm extends ScrollPane {
       } catch (IllegalArgumentException exception) {
         error.setText(exception.getMessage());
         privateKey.requestFocus();
+        return null;
+      }
+      if (!requireName && key.path().isBlank() && key.content().isBlank()) {
+        error.setText("Configure a private key before testing the connection.");
+        privateKey.requestFocus();
+        return null;
+      }
+      error.setText("");
+      return new Connection(connectionName, connectionHost, connectionPort,
+          connectionUsername, key.path(), key.content(), passphrase.getText());
+    };
+
+    long[] revision = {0};
+    for (TextInputControl field : List.of(host, port, username, privateKey, passphrase)) {
+      field.textProperty().addListener((observable, previous, current) -> {
+        revision[0]++;
+        testStatus.getStyleClass().removeAll("form-test-error", "form-test-success");
+        testStatus.setText(NOT_TESTED);
+      });
+    }
+    test.setOnAction(event -> {
+      Connection candidate = readConnection.apply(false);
+      if (candidate == null) {
         return;
       }
-      String saveError = onSave.apply(new Connection(connectionName, connectionHost, connectionPort,
-          connectionUsername, key.path(), key.content(), passphrase.getText()));
+      long testedRevision = revision[0];
+      test.setDisable(true);
+      test.setText("Testing...");
+      testStatus.getStyleClass().removeAll("form-test-error", "form-test-success");
+      testStatus.setText("Connecting and authenticating...");
+      Thread.ofVirtual().start(() -> {
+        String failure = null;
+        try {
+          SshShell.testConnection(candidate);
+        } catch (Exception exception) {
+          failure = exception.getMessage() == null ? exception.toString() : exception.getMessage();
+        }
+        String result = failure;
+        Platform.runLater(() -> {
+          test.setDisable(false);
+          test.setText("Test Connection");
+          if (revision[0] != testedRevision) {
+            return;
+          }
+          testStatus.getStyleClass().add(result == null ? "form-test-success" : "form-test-error");
+          testStatus.setText(result == null ? "SSH authentication successful."
+              : "Connection test failed: " + result);
+        });
+      });
+    });
+
+    Button save = new Button("Save Connection");
+    save.getStyleClass().addAll("form-button", "form-primary-button");
+    save.setOnAction(event -> {
+      Connection candidate = readConnection.apply(true);
+      if (candidate == null) {
+        return;
+      }
+      String saveError = onSave.apply(candidate);
       error.setText(saveError == null ? "" : saveError);
     });
 
     FlowPane actions = new FlowPane(8, 8, cancel, test, save);
     actions.setAlignment(Pos.CENTER_RIGHT);
+    VBox statusAndActions = new VBox(10, testStatus, actions);
 
     VBox form = new VBox(14, title, field("Connection Name", name), address,
         field("Username", username), privateKeyField, field("Passphrase (optional)", passphrase),
-        error, actions);
+        error, statusAndActions);
     form.getStyleClass().add("connection-form");
     form.setMaxWidth(620);
     form.setMinHeight(Region.USE_PREF_SIZE);

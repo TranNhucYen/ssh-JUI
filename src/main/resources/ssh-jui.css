@@ -318,6 +318,19 @@
   -fx-font-size: 14px;
 }
 
+.form-test-status {
+  -fx-text-fill: -ui-secondary;
+  -fx-font-size: 14px;
+}
+
+.form-test-status.form-test-success {
+  -fx-text-fill: -ui-success;
+}
+
+.form-test-status.form-test-error {
+  -fx-text-fill: -ui-danger;
+}
+
 .connection-form .text-field {
   -fx-background-color: -ui-panel;
   -fx-background-insets: 0;

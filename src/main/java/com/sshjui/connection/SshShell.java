@@ -40,6 +40,16 @@ public final class SshShell implements AutoCloseable {
     Thread.ofVirtual().start(this::connectAndRead);
   }
 
+  public static void testConnection(Connection connection) throws IOException {
+    try (SSHClient ssh = new SSHClient()) {
+      ssh.setConnectTimeout(10_000);
+      ssh.setTimeout(10_000);
+      ssh.loadKnownHosts();
+      ssh.connect(connection.host(), connection.port());
+      authenticate(ssh, connection);
+    }
+  }
+
   private void connectAndRead() {
     String reason = "Remote shell closed.";
     try {
@@ -57,19 +67,7 @@ public final class SshShell implements AutoCloseable {
       if (closed) {
         return;
       }
-      if (connection.privateKeyPath().isBlank() && connection.privateKeyContent().isBlank()) {
-        throw new IOException("Configure a private key before connecting.");
-      }
-      String passphrase = connection.passphrase();
-      KeyProvider key;
-      if (connection.privateKeyPath().isBlank()) {
-        key = ssh.loadKeys(connection.privateKeyContent(), null,
-            passphrase.isEmpty() ? null : PasswordUtils.createOneOff(passphrase.toCharArray()));
-      } else {
-        key = passphrase.isEmpty() ? ssh.loadKeys(connection.privateKeyPath())
-            : ssh.loadKeys(connection.privateKeyPath(), passphrase.toCharArray());
-      }
-      ssh.authPublickey(connection.username(), key);
+      authenticate(ssh, connection);
       if (closed) {
         return;
       }
@@ -98,6 +96,22 @@ public final class SshShell implements AutoCloseable {
       close();
       onClose.accept(failureReason == null ? reason : failureReason);
     }
+  }
+
+  private static void authenticate(SSHClient ssh, Connection connection) throws IOException {
+    if (connection.privateKeyPath().isBlank() && connection.privateKeyContent().isBlank()) {
+      throw new IOException("Configure a private key before connecting.");
+    }
+    String passphrase = connection.passphrase();
+    KeyProvider key;
+    if (connection.privateKeyPath().isBlank()) {
+      key = ssh.loadKeys(connection.privateKeyContent(), null,
+          passphrase.isEmpty() ? null : PasswordUtils.createOneOff(passphrase.toCharArray()));
+    } else {
+      key = passphrase.isEmpty() ? ssh.loadKeys(connection.privateKeyPath())
+          : ssh.loadKeys(connection.privateKeyPath(), passphrase.toCharArray());
+    }
+    ssh.authPublickey(connection.username(), key);
   }
 
   public void send(String text) {
