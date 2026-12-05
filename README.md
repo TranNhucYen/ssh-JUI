@@ -2,6 +2,10 @@
 
 A modern SSH client built with Java and JavaFX, featuring an intelligent command editor and a terminal-like interface.
 
+## Screenshot
+
+![SSH-JUI connected terminal](docs/screenshots/terminal.png)
+
 ## Features
 
 - SSH authentication using private keys.
