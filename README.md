@@ -19,23 +19,56 @@ A modern SSH client built with Java and JavaFX, featuring an intelligent command
 ## Tech Stack
 
 - Java 25
-- JavaFX
+- JavaFX 25
 - Gradle
 - SSHJ
 - JediTerm
 
-## Project Status
+## Quick start
 
-Under active development.
+Clone the repository and enter the project directory:
+
+```text
+git clone https://github.com/TranNhucYen/ssh-JUI.git
+cd ssh-JUI
+```
+
+On Windows (PowerShell):
+
+```powershell
+.\gradlew.bat run
+.\gradlew.bat test
+```
+
+On Linux or macOS:
+
+```bash
+./gradlew run
+./gradlew test
+```
+
+## Development requirements
+
+- JDK 25
 
 ## Local data
 
-Saved SSH profiles and appearance settings are stored in `data/connections.json`
-and `data/settings.json`, relative to the directory where the application is
-started. The `data/` directory is ignored by Git. The Private Key field accepts
-`path_private_key="..."` or key contents pasted directly. Selecting a file
-inserts the path form into the field. The JSON saves one property per profile:
-`privateKeyPath` for a path or `privateKeyContent` for pasted contents. A saved
-key is plain text in the local JSON file, so protect that file and do not share
-it. Changes are written when you save, edit, or delete a connection or change
-a setting. Existing path-only profiles can still be opened.
+- `data/connections.json`: SSH connection name, host, port, username, private
+  key path or content, and optional passphrase.
+- `data/settings.json`: Theme, font family, and font size.
+
+## Package a portable app
+
+- Windows (PowerShell):
+
+  ```powershell
+  .\gradlew.bat packageApp
+  ```
+
+- Linux/macOS:
+
+  ```bash
+  ./gradlew packageApp
+  ```
+
+This builds the app and creates a portable image in `build/package/`. The complete SSH-JUI app is the entire `SSH-JUI/` folder, including its runtime and libraries.
